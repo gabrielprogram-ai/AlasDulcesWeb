@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Sparkles,
   ShoppingBag,
@@ -168,7 +168,6 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
             onClick={() => onSelect(item)}
             className="group/card relative flex-shrink-0 w-[265px] sm:w-[325px] text-left focus:outline-none transition-all duration-300 group-hover/list:opacity-75 hover:!opacity-100 cursor-pointer"
           >
-            {/* Imagen limpia estilo Apple TV+ con foco al pasar */}
             <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 shadow-xl shadow-black/50 transition-all duration-300 group-hover/card:scale-[1.04] group-hover/card:border-[#EE2C5A]/75 group-hover/card:shadow-2xl group-hover/card:shadow-[#EE2C5A]/20">
               <img
                 src={item.image}
@@ -194,7 +193,6 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
               </span>
             </div>
 
-            {/* Metadatos limpios debajo de la tarjeta */}
             {showRank ? (
               <div className="mt-3 flex items-start gap-3.5 px-0.5">
                 <span className="text-4xl font-extrabold leading-none tracking-tighter text-white/25 group-hover/card:text-[#EE2C5A] transition-colors duration-300">
@@ -246,6 +244,30 @@ export default function App() {
 
   const featuredItems = CATALOG_ITEMS.filter((item) => item.featured);
   const heroItem = featuredItems[heroIndex] || CATALOG_ITEMS[0];
+
+  useEffect(() => {
+    if (featuredItems.length <= 1) return;
+    if (
+      selectedItem ||
+      isCartOpen ||
+      searchQuery.trim() !== '' ||
+      activeCategory !== 'Todos'
+    ) {
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % featuredItems.length);
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, [
+    featuredItems.length,
+    selectedItem,
+    isCartOpen,
+    searchQuery,
+    activeCategory,
+  ]);
 
   const categories = [
     'Todos',
@@ -365,7 +387,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0b0914] text-white selection:bg-[#EE2C5A] selection:text-white">
-      {/* BARRA SUPERIOR FLOTANTE ESTILO APPLE TV+ */}
       <header className="fixed top-0 inset-x-0 z-40 bg-gradient-to-b from-[#0b0914]/90 via-[#19152F]/75 to-transparent backdrop-blur-xl border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -427,7 +448,6 @@ export default function App() {
         </div>
       </header>
 
-      {/* HERO DE PANTALLA AMPLIA CON SELECTOR DE DESTACADOS */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-[#EE2C5A]/20 blur-3xl" />
 
@@ -478,7 +498,6 @@ export default function App() {
                 </a>
               </div>
 
-              {/* Selector de destacados estilo cartelera Apple TV+ */}
               <div className="mt-7 flex items-center gap-2.5">
                 {featuredItems.map((feat, idx) => (
                   <button
@@ -501,7 +520,6 @@ export default function App() {
         </div>
       </section>
 
-      {/* FILTRO MÓVIL */}
       <div className="lg:hidden px-5 pt-2 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
         {categories.map((cat) => (
           <button
@@ -518,7 +536,6 @@ export default function App() {
         ))}
       </div>
 
-      {/* CONTENIDO PRINCIPAL */}
       <main className="relative pb-24">
         <div className="pointer-events-none absolute top-1/3 right-0 w-80 h-80 rounded-full bg-[#EE2C5A]/10 blur-3xl" />
 
@@ -608,7 +625,6 @@ export default function App() {
           </>
         )}
 
-        {/* SECCIÓN DE PROCESO */}
         <section className="max-w-7xl mx-auto px-5 sm:px-10 mt-14">
           <div className="rounded-3xl bg-[#19152F]/85 backdrop-blur-xl border border-white/10 p-6 sm:p-10 shadow-2xl">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-6">
@@ -648,7 +664,6 @@ export default function App() {
         </section>
       </main>
 
-      {/* BOTÓN FLOTANTE DE PEDIDO */}
       {totalItemsCount > 0 && (
         <button
           onClick={() => setIsCartOpen(true)}
@@ -672,7 +687,6 @@ export default function App() {
         </div>
       </footer>
 
-      {/* MODAL FICHA DE PRODUCTO ESTILO APPLE TV+ */}
       {selectedItem && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0b0914]/85 backdrop-blur-xl"
@@ -803,7 +817,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL RESUMEN DEL PEDIDO */}
       {isCartOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0b0914]/85 backdrop-blur-xl"
