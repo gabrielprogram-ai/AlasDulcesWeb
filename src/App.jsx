@@ -20,58 +20,58 @@ import {
 // Cambia aquí el número real de WhatsApp de tu hermano (código de país + número, sin '+' ni espacios)
 const WHATSAPP_NUMBER = '584120000000';
 const BRAND_NAME = 'Alas Dulces';
-const BRAND_TAGLINE = 'Taller Creativo · Sublimación & Regalos';
+const BRAND_TAGLINE = 'Taller Creativo · Sublimación, Detalles & Regalos';
 
 const CATALOG_ITEMS = [
   {
-    id: 'cuadro-spotify',
-    title: 'Cuadro Acrílico & Marco Musical',
-    subtitle: 'Tu canción y foto favorita en alta definición',
-    category: 'Cuadros',
+    id: 'ramos-detalles',
+    title: 'Ramos Temáticos & Flores',
+    subtitle: 'Arreglos armados a mano para cumpleaños, mamá o sorpresas',
+    category: 'Arreglos y Ramos',
     badge: 'MÁS PEDIDO',
     trendingRank: 1,
     price: 15,
     image:
       'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1400&q=80',
     description:
-      'Cuadro personalizado con código escaneable de Spotify, fotografía restaurada y dedicatoria impresa con tintas de alta durabilidad. Ideal para aniversarios y fechas especiales.',
-    options: ['20x25 cm (Mesa)', '30x40 cm (Pared)', 'Con luz LED cálida'],
+      'Ramos personalizados con flores, detalles dulces, cinta y envoltura cuidada al detalle. Se adaptan al color, temática y presupuesto que busques.',
+    options: ['Ramo Pequeño', 'Ramo Mediano', 'Ramo Especial con Globo'],
+    turnaround: '24 horas',
+  },
+  {
+    id: 'cajas-regalo',
+    title: 'Cajas Sorpresa & Detalles',
+    subtitle: 'Presentaciones listas para regalar con dedicatoria',
+    category: 'Cajas y Regalos',
+    badge: 'NUEVO',
+    trendingRank: 2,
+    price: 20,
+    image:
+      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1200&q=80',
+    description:
+      'Cajas decoradas y armadas a medida para cumpleaños, aniversarios, graduaciones o fechas especiales, combinando detalles impresos y complementos.',
+    options: ['Cumpleaños / Aniversario', 'Mamá / Fechas Especiales', 'Combo a Medida'],
     turnaround: '24 a 48 horas',
   },
   {
-    id: 'taza-magica',
-    title: 'Taza Mágica Termosensible',
-    subtitle: 'Revela tu diseño o foto al servir bebida caliente',
+    id: 'tazas-sublimadas',
+    title: 'Tazas Personalizadas',
+    subtitle: 'Fotos, frases, personajes o diseños a todo color',
     category: 'Sublimación',
-    badge: 'NUEVO',
-    trendingRank: 2,
+    badge: 'CLÁSICO',
+    trendingRank: 3,
     price: 8,
     image:
       'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=80',
     description:
-      'Cerámica AAA de acabado negro mate que cambia de color con el calor para descubrir fotografías, mensajes ocultos o ilustraciones a todo color.',
-    options: ['11 oz Clásica', '11 oz Mágica Negra', 'Con caja de regalo'],
+      'Tazas sublimadas con imágenes nítidas y colores vivos. Ideales para regalos personalizados, recuerdos o detalles corporativos.',
+    options: ['11 oz Estándar', 'Con Foto o Frase', 'Con Caja de Regalo'],
     turnaround: '24 horas',
   },
   {
-    id: 'box-sorpresa',
-    title: 'Box Deluxe Edición Especial',
-    subtitle: 'Taza sublimada + mini cuadro + detalles personalizados',
-    category: 'Combos',
-    badge: 'EDICIÓN PREMIUM',
-    trendingRank: 3,
-    price: 25,
-    image:
-      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1200&q=80',
-    description:
-      'Caja rígida artesanal armada a medida con tarjeta dedicatoria, taza personalizada, portarretrato de escritorio y detalles dulces seleccionados.',
-    options: ['Temática Cumpleaños', 'Temática Aniversario', 'Temática Corporativa'],
-    turnaround: '48 horas',
-  },
-  {
-    id: 'franela-sublimada',
-    title: 'Franela Algodón Touch Full Color',
-    subtitle: 'Estampado suave al tacto que no se cuartea ni destiñe',
+    id: 'franelas-sublimadas',
+    title: 'Franelas Personalizadas',
+    subtitle: 'Estampados con fotos, ilustraciones o diseños especiales',
     category: 'Sublimación',
     badge: 'PERSONALIZABLE',
     trendingRank: 4,
@@ -79,52 +79,38 @@ const CATALOG_ITEMS = [
     image:
       'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80',
     description:
-      'Tela fresca de alta calidad sublimada por transferencia térmica de precisión. Perfecta para parejas, eventos, marcas o diseños ilustrados.',
+      'Franelas estampadas por encargo para regalos, parejas, celebraciones o diseños exclusivos del taller.',
     options: ['Talla S', 'Talla M', 'Talla L', 'Talla XL'],
     turnaround: '24 a 48 horas',
   },
   {
-    id: 'collage-mosaico',
-    title: 'Retablo Mosaico de Recuerdos',
-    subtitle: 'Composición artística en madera MDF sellada',
-    category: 'Cuadros',
+    id: 'cake-toppers',
+    title: 'Toppers para Tortas',
+    subtitle: 'Diseños en capas con nombre, edad y temática favorita',
+    category: 'Toppers y Papelería',
     badge: 'DESTACADO',
     trendingRank: 5,
-    price: 18,
+    price: 7,
     image:
       'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=1200&q=80',
     description:
-      'Acabado brillante tipo vidrio líquido resistente a la humedad y al polvo. Diseñamos el collage con tus mejores fotos antes de imprimir.',
-    options: ['Individual 30x40 cm', 'Tríptico 60x40 cm'],
-    turnaround: '48 horas',
-  },
-  {
-    id: 'termo-acero',
-    title: 'Termo Térmico Personalizado',
-    subtitle: 'Mantiene bebidas frías o calientes con tu nombre o logo',
-    category: 'Sublimación',
-    badge: 'USO DIARIO',
-    price: 14,
-    image:
-      'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1200&q=80',
-    description:
-      'Acero inoxidable de doble pared sublimado en 360 grados con acabado brillante y tapa hermética antiderrame.',
-    options: ['500 ml Blanco', '500 ml Plata', '600 ml Deportivo'],
+      'Toppers decorativos elaborados a mano con personajes, brillos y detalles personalizados para coronar tortas infantiles o de celebración.',
+    options: ['Infantil / Personaje', 'Cumpleaños / Nombre', 'Edición con Brillo'],
     turnaround: '24 horas',
   },
   {
-    id: 'cojin-personalizado',
-    title: 'Cojín Decorativo Suave',
-    subtitle: 'Impresión doble cara con relleno hipoalergénico',
-    category: 'Combos',
-    badge: 'REGALO IDEAL',
-    price: 11,
+    id: 'llaveros-stickers',
+    title: 'Llaveros & Stickers Personalizados',
+    subtitle: 'Recuerdos pequeños, etiquetas y planchas hechas a medida',
+    category: 'Toppers y Papelería',
+    badge: 'DETALLE RÁPIDO',
+    price: 6,
     image:
-      'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1200&q=80',
     description:
-      'Funda con cierre invisible en tela suave de alta definición, lavable y con colores vibrantes que perduran.',
-    options: ['40x40 cm Cuadrado', 'Diseño Doble Cara'],
-    turnaround: '24 a 48 horas',
+      'Llaveros con foto o diseño y planchas de stickers/etiquetas personalizadas para regalos, marcas o eventos.',
+    options: ['Llavero Personalizado', 'Plancha de Stickers', 'Pack Combinado'],
+    turnaround: '24 horas',
   },
 ];
 
@@ -240,7 +226,13 @@ export default function App() {
   const [addedFeedback, setAddedFeedback] = useState(false);
 
   const heroItem = CATALOG_ITEMS[0];
-  const categories = ['Todos', 'Cuadros', 'Sublimación', 'Combos'];
+  const categories = [
+    'Todos',
+    'Arreglos y Ramos',
+    'Cajas y Regalos',
+    'Sublimación',
+    'Toppers y Papelería',
+  ];
 
   const openModal = (item) => {
     setSelectedItem(item);
@@ -343,10 +335,12 @@ export default function App() {
   const trendingItems = CATALOG_ITEMS.filter((i) => i.trendingRank).sort(
     (a, b) => a.trendingRank - b.trendingRank
   );
-  const sublimacionItems = CATALOG_ITEMS.filter(
-    (i) => i.category === 'Sublimación'
+  const detallesItems = CATALOG_ITEMS.filter(
+    (i) => i.category === 'Arreglos y Ramos' || i.category === 'Cajas y Regalos'
   );
-  const cuadrosItems = CATALOG_ITEMS.filter((i) => i.category === 'Cuadros');
+  const sublimacionYToppersItems = CATALOG_ITEMS.filter(
+    (i) => i.category === 'Sublimación' || i.category === 'Toppers y Papelería'
+  );
 
   return (
     <div className="min-h-screen bg-[#0b0914] text-white selection:bg-[#EE2C5A] selection:text-white">
@@ -366,12 +360,12 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="hidden md:flex items-center gap-1 bg-[#0b0914]/70 p-1 rounded-full border border-white/10">
+          <nav className="hidden lg:flex items-center gap-1 bg-[#0b0914]/70 p-1 rounded-full border border-white/10">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                   activeCategory === cat
                     ? 'bg-[#EE2C5A] text-white shadow'
                     : 'text-white/70 hover:text-white'
@@ -433,8 +427,8 @@ export default function App() {
               </h1>
 
               <p className="mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
-                Sublimación de alta definición, cuadros personalizados y cajas
-                sorpresa diseñadas a medida en nuestro taller creativo.
+                Ramos, cajas sorpresa, toppers, llaveros, tazas y franelas
+                personalizadas a medida en nuestro taller creativo.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -463,7 +457,7 @@ export default function App() {
         </div>
       </section>
 
-      <div className="md:hidden px-5 pt-3 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+      <div className="lg:hidden px-5 pt-3 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
         {categories.map((cat) => (
           <button
             key={cat}
@@ -544,23 +538,23 @@ export default function App() {
           <>
             <MediaRow
               title="Top 5 en Alas Dulces"
-              subtitle="Los detalles más encargados esta semana"
+              subtitle="Lo más pedido en el taller para sorpresas y celebraciones"
               items={trendingItems}
               onSelect={openModal}
               showRank={true}
             />
 
             <MediaRow
-              title="Sublimación Personalizada"
-              subtitle="Tazas mágicas, franelas y termos con acabado profesional"
-              items={sublimacionItems}
+              title="Ramos, Cajas y Regalos"
+              subtitle="Arreglos temáticos y cajas armadas con dedicatoria"
+              items={detallesItems}
               onSelect={openModal}
             />
 
             <MediaRow
-              title="Cuadros & Arte para Regalar"
-              subtitle="Piezas decorativas listas para colgar o regalar"
-              items={cuadrosItems}
+              title="Sublimación, Toppers y Detalles"
+              subtitle="Tazas, franelas, toppers de torta, llaveros y stickers"
+              items={sublimacionYToppersItems}
               onSelect={openModal}
             />
           </>
@@ -576,8 +570,8 @@ export default function App() {
                 <Gift className="w-6 h-6 text-[#EE2C5A] mb-3" />
                 <h3 className="font-semibold text-base">1. Elige la base</h3>
                 <p className="text-xs sm:text-sm text-white/65 mt-1.5 leading-relaxed">
-                  Selecciona el cuadro, taza, franela o box sorpresa que más se
-                  adapte a la ocasión.
+                  Selecciona el ramo, caja sorpresa, topper, taza o franela
+                  que mejor combine con la ocasión.
                 </p>
               </div>
               <div className="p-5 rounded-2xl bg-[#0b0914]/65 border border-white/10">
@@ -586,8 +580,8 @@ export default function App() {
                   2. Envía tu foto o idea
                 </h3>
                 <p className="text-xs sm:text-sm text-white/65 mt-1.5 leading-relaxed">
-                  Nos escribes por WhatsApp con tu imagen, canción o frase y te
-                  mostramos una vista previa digital.
+                  Escríbenos por WhatsApp con tu imagen, nombre, edad o temática
+                  y coordinamos el diseño.
                 </p>
               </div>
               <div className="p-5 rounded-2xl bg-[#0b0914]/65 border border-white/10">
@@ -596,8 +590,8 @@ export default function App() {
                   3. Producimos y entregamos
                 </h3>
                 <p className="text-xs sm:text-sm text-white/65 mt-1.5 leading-relaxed">
-                  Sublimamos y armamos cada pieza en nuestro taller con
-                  acabado impecable listo para sorprender.
+                  Preparamos cada pieza en nuestro taller con presentación
+                  cuidada lista para sorprender.
                 </p>
               </div>
             </div>
@@ -605,7 +599,6 @@ export default function App() {
         </section>
       </main>
 
-      {/* BOTÓN FLOTANTE DE PEDIDO SI HAY ARTÍCULOS AGREGADOS */}
       {totalItemsCount > 0 && (
         <button
           onClick={() => setIsCartOpen(true)}
@@ -625,11 +618,10 @@ export default function App() {
             © {new Date().getFullYear()} {BRAND_NAME} · Taller Creativo. Todos
             los derechos reservados.
           </p>
-          <p>Sublimación · Cuadros Personalizados · Regalos a Medida</p>
+          <p>Sublimación · Ramos & Cajas · Toppers · Regalos a Medida</p>
         </div>
       </footer>
 
-      {/* MODAL DE PRODUCTO */}
       {selectedItem && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0b0914]/85 backdrop-blur-xl"
@@ -693,13 +685,13 @@ export default function App() {
 
               <div>
                 <label className="block text-xs uppercase tracking-wider text-white/55 font-semibold mb-2">
-                  Dedicatoria, canción o idea (opcional)
+                  Dedicatoria, temática o idea (opcional)
                 </label>
                 <input
                   type="text"
                   value={customNote}
                   onChange={(e) => setCustomNote(e.target.value)}
-                  placeholder="Ej: Foto juntos + canción 'Yellow' + frase corta..."
+                  placeholder="Ej: Girasoles + dedicatoria para mamá, o topper de 7 años..."
                   className="w-full px-4 py-2.5 rounded-xl bg-[#0b0914]/65 border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#EE2C5A]"
                 />
               </div>
@@ -754,7 +746,6 @@ export default function App() {
         </div>
       )}
 
-      {/* MODAL RESUMEN DEL PEDIDO (CARRITO) */}
       {isCartOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0b0914]/85 backdrop-blur-xl"
