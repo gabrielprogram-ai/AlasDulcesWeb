@@ -12,8 +12,12 @@ import {
   Palette,
   Award,
   Heart,
+  Trash2,
+  Plus,
+  Minus,
 } from 'lucide-react';
 
+// Cambia aquí el número real de WhatsApp de tu hermano (código de país + número, sin '+' ni espacios)
 const WHATSAPP_NUMBER = '584120000000';
 const BRAND_NAME = 'Alas Dulces';
 const BRAND_TAGLINE = 'Taller Creativo · Sublimación & Regalos';
@@ -231,6 +235,9 @@ export default function App() {
   const [selectedOption, setSelectedOption] = useState('');
   const [customNote, setCustomNote] = useState('');
   const [quantity, setQuantity] = useState(1);
+  const [cart, setCart] = useState([]);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [addedFeedback, setAddedFeedback] = useState(false);
 
   const heroItem = CATALOG_ITEMS[0];
   const categories = ['Todos', 'Cuadros', 'Sublimación', 'Combos'];
@@ -240,22 +247,85 @@ export default function App() {
     setSelectedOption(item.options?.[0] || 'Estándar');
     setCustomNote('');
     setQuantity(1);
+    setAddedFeedback(false);
   };
 
-  const handleWhatsAppOrder = () => {
+  const addToCart = () => {
     if (!selectedItem) return;
-    const total = selectedItem.price * quantity;
+    const cleanNote = customNote.trim();
+    const cartKey = `${selectedItem.id}__${selectedOption}__${cleanNote}`;
+
+    setCart((prev) => {
+      const existingIndex = prev.findIndex((entry) => entry.cartKey === cartKey);
+      if (existingIndex > -1) {
+        const updated = [...prev];
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          quantity: updated[existingIndex].quantity + quantity,
+        };
+        return updated;
+      }
+      return [
+        ...prev,
+        {
+          cartKey,
+          id: selectedItem.id,
+          title: selectedItem.title,
+          price: selectedItem.price,
+          image: selectedItem.image,
+          option: selectedOption,
+          note: cleanNote,
+          quantity,
+        },
+      ];
+    });
+
+    setAddedFeedback(true);
+    setTimeout(() => {
+      setAddedFeedback(false);
+      setSelectedItem(null);
+    }, 550);
+  };
+
+  const updateCartQty = (cartKey, delta) => {
+    setCart((prev) =>
+      prev
+        .map((entry) =>
+          entry.cartKey === cartKey
+            ? { ...entry, quantity: entry.quantity + delta }
+            : entry
+        )
+        .filter((entry) => entry.quantity > 0)
+    );
+  };
+
+  const removeFromCart = (cartKey) => {
+    setCart((prev) => prev.filter((entry) => entry.cartKey !== cartKey));
+  };
+
+  const totalItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+  const totalEstimated = cart.reduce(
+    (acc, item) => acc + item.price * item.quantity,
+    0
+  );
+
+  const sendCartWhatsApp = () => {
+    if (cart.length === 0) return;
+
+    const lines = cart.map((entry, idx) => {
+      const subtotal = entry.price * entry.quantity;
+      const notePart = entry.note ? `\n   _Nota:_ ${entry.note}` : '';
+      return `${idx + 1}. *${entry.title}* (${entry.option}) x${entry.quantity} — $${subtotal}${notePart}`;
+    });
+
     const message = [
-      `Hola *${BRAND_NAME}*, quiero encargar un detalle personalizado:`,
-      `• *Producto:* ${selectedItem.title}`,
-      `• *Opción:* ${selectedOption}`,
-      `• *Cantidad:* ${quantity}`,
-      `• *Total estimado:* $${total}`,
-      customNote.trim() ? `• *Idea / Dedicatoria:* ${customNote.trim()}` : null,
-      `\n¿Me confirman disponibilidad para enviar la foto o diseño?`,
-    ]
-      .filter(Boolean)
-      .join('\n');
+      `Hola *${BRAND_NAME}*, quiero encargar este pedido:`,
+      '',
+      ...lines,
+      '',
+      `*Total estimado:* $${totalEstimated}`,
+      '¿Me confirman disponibilidad para enviar fotos o detalles del diseño?',
+    ].join('\n');
 
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -281,7 +351,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#0b0914] text-white selection:bg-[#EE2C5A] selection:text-white">
       <header className="fixed top-0 inset-x-0 z-40 bg-[#19152F]/80 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#EE2C5A] text-white flex items-center justify-center font-bold shadow-md shadow-[#EE2C5A]/30">
               <Sparkles className="w-4 h-4" />
@@ -312,15 +382,31 @@ export default function App() {
             ))}
           </nav>
 
-          <div className="relative w-40 sm:w-56">
-            <Search className="w-3.5 h-3.5 text-white/45 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar regalo..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#0b0914]/70 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#EE2C5A]"
-            />
+          <div className="flex items-center gap-2.5">
+            <div className="relative w-36 sm:w-52">
+              <Search className="w-3.5 h-3.5 text-white/45 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar regalo..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#0b0914]/70 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#EE2C5A]"
+              />
+            </div>
+
+            <button
+              onClick={() => setIsCartOpen(true)}
+              aria-label="Abrir pedido"
+              className="relative px-3 py-1.5 rounded-full bg-[#19152F] hover:bg-[#EE2C5A]/20 border border-white/15 hover:border-[#EE2C5A]/50 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <ShoppingBag className="w-4 h-4 text-[#EE2C5A]" />
+              <span className="hidden sm:inline">Pedido</span>
+              {totalItemsCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-[#EE2C5A] text-white text-[10px] font-bold">
+                  {totalItemsCount}
+                </span>
+              )}
+            </button>
           </div>
         </div>
       </header>
@@ -393,7 +479,7 @@ export default function App() {
         ))}
       </div>
 
-      <main className="pb-20">
+      <main className="pb-24">
         {activeCategory !== 'Todos' || searchQuery.trim() !== '' ? (
           <section className="max-w-7xl mx-auto px-5 sm:px-10 pt-4">
             <div className="flex items-center justify-between mb-6">
@@ -519,6 +605,20 @@ export default function App() {
         </section>
       </main>
 
+      {/* BOTÓN FLOTANTE DE PEDIDO SI HAY ARTÍCULOS AGREGADOS */}
+      {totalItemsCount > 0 && (
+        <button
+          onClick={() => setIsCartOpen(true)}
+          className="fixed bottom-5 right-5 z-40 px-5 py-3.5 rounded-2xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center gap-3 shadow-2xl shadow-[#EE2C5A]/40 border border-white/20 transition cursor-pointer"
+        >
+          <ShoppingBag className="w-4 h-4" />
+          <span>Ver pedido ({totalItemsCount})</span>
+          <span className="px-2 py-0.5 rounded-lg bg-[#0b0914]/40 text-xs font-bold">
+            ${totalEstimated}
+          </span>
+        </button>
+      )}
+
       <footer className="border-t border-white/10 bg-[#19152F]/40 py-8 px-5 sm:px-10 text-center sm:text-left">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
           <p>
@@ -529,6 +629,7 @@ export default function App() {
         </div>
       </footer>
 
+      {/* MODAL DE PRODUCTO */}
       {selectedItem && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0b0914]/85 backdrop-blur-xl"
@@ -623,7 +724,7 @@ export default function App() {
 
                   <div>
                     <span className="text-[11px] text-white/55 block">
-                      Total estimado
+                      Total del ítem
                     </span>
                     <span className="text-xl font-bold text-white">
                       ${selectedItem.price * quantity}
@@ -632,14 +733,141 @@ export default function App() {
                 </div>
 
                 <button
-                  onClick={handleWhatsAppOrder}
+                  onClick={addToCart}
                   className="px-6 py-3.5 rounded-xl bg-[#EE2C5A] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#d8224d] transition shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  Encargar por WhatsApp
+                  {addedFeedback ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      Agregado al pedido
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" />
+                      Agregar al pedido
+                    </>
+                  )}
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL RESUMEN DEL PEDIDO (CARRITO) */}
+      {isCartOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0b0914]/85 backdrop-blur-xl"
+          onClick={() => setIsCartOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-xl rounded-3xl bg-[#19152F] border border-white/15 overflow-hidden shadow-2xl max-h-[88vh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="w-5 h-5 text-[#EE2C5A]" />
+                <h2 className="text-lg font-bold">Tu pedido en {BRAND_NAME}</h2>
+              </div>
+              <button
+                onClick={() => setIsCartOpen(false)}
+                aria-label="Cerrar pedido"
+                className="p-2 rounded-full bg-[#0b0914]/70 hover:bg-[#0b0914] text-white border border-white/10 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-4 flex-1">
+              {cart.length === 0 ? (
+                <div className="py-10 text-center space-y-2">
+                  <p className="text-sm text-white/70">
+                    Todavía no agregaste regalos a tu pedido.
+                  </p>
+                  <p className="text-xs text-white/50">
+                    Toca cualquier producto del catálogo para elegir opción y
+                    sumarlo aquí.
+                  </p>
+                </div>
+              ) : (
+                cart.map((entry) => (
+                  <div
+                    key={entry.cartKey}
+                    className="p-4 rounded-2xl bg-[#0b0914]/65 border border-white/10 flex items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-semibold text-white truncate">
+                        {entry.title}
+                      </h3>
+                      <p className="text-xs text-[#EE2C5A] font-medium mt-0.5">
+                        {entry.option} · ${entry.price} c/u
+                      </p>
+                      {entry.note && (
+                        <p className="text-xs text-white/60 mt-1 break-words">
+                          Nota: {entry.note}
+                        </p>
+                      )}
+
+                      <div className="mt-3 flex items-center gap-3">
+                        <div className="flex items-center rounded-lg bg-[#19152F] border border-white/10">
+                          <button
+                            onClick={() => updateCartQty(entry.cartKey, -1)}
+                            aria-label="Restar unidad"
+                            className="p-1.5 text-white/80 hover:text-white cursor-pointer"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="px-2.5 text-xs font-semibold">
+                            {entry.quantity}
+                          </span>
+                          <button
+                            onClick={() => updateCartQty(entry.cartKey, 1)}
+                            aria-label="Sumar unidad"
+                            className="p-1.5 text-white/80 hover:text-white cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <span className="text-sm font-bold text-white">
+                          ${entry.price * entry.quantity}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => removeFromCart(entry.cartKey)}
+                      aria-label="Eliminar artículo"
+                      className="p-2 rounded-xl text-white/50 hover:text-[#EE2C5A] hover:bg-[#19152F] transition cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {cart.length > 0 && (
+              <div className="p-6 border-t border-white/10 bg-[#0b0914]/50 space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-wider text-white/60 font-semibold">
+                    Total estimado ({totalItemsCount}{' '}
+                    {totalItemsCount === 1 ? 'artículo' : 'artículos'})
+                  </span>
+                  <span className="text-2xl font-bold text-white">
+                    ${totalEstimated}
+                  </span>
+                </div>
+
+                <button
+                  onClick={sendCartWhatsApp}
+                  className="w-full py-3.5 rounded-xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  Enviar pedido completo por WhatsApp
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
