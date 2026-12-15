@@ -16,6 +16,7 @@ import {
   Plus,
   Minus,
   Clock,
+  Copy,
 } from 'lucide-react';
 
 // Cambia aquí el número real de WhatsApp de tu hermano (código de país + número, sin '+' ni espacios)
@@ -29,6 +30,8 @@ const CATALOG_ITEMS = [
     title: 'Ramos Temáticos & Flores',
     subtitle: 'Arreglos armados a mano para cumpleaños, mamá o sorpresas',
     category: 'Arreglos y Ramos',
+    occasions: ['Para mamá', 'Cumpleaños'],
+    occasionTag: 'Ideal Mamá & Cumpleaños',
     badge: 'MÁS PEDIDO',
     trendingRank: 1,
     featured: true,
@@ -45,6 +48,8 @@ const CATALOG_ITEMS = [
     title: 'Cajas Sorpresa & Detalles',
     subtitle: 'Presentaciones listas para regalar con dedicatoria',
     category: 'Cajas y Regalos',
+    occasions: ['Para mamá', 'Cumpleaños', 'Graduación'],
+    occasionTag: 'Listas para Sorprender',
     badge: 'NUEVO',
     trendingRank: 2,
     featured: true,
@@ -53,7 +58,7 @@ const CATALOG_ITEMS = [
       'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1600&q=85',
     description:
       'Cajas decoradas y armadas a medida para cumpleaños, aniversarios, graduaciones o fechas especiales, combinando detalles impresos y complementos.',
-    options: ['Cumpleaños / Aniversario', 'Mamá / Fechas Especiales', 'Combo a Medida'],
+    options: ['Cumpleaños / Aniversario', 'Mamá / Fechas Especiales', 'Graduación / Combo'],
     turnaround: '24 a 48 horas',
   },
   {
@@ -61,6 +66,8 @@ const CATALOG_ITEMS = [
     title: 'Tazas Personalizadas',
     subtitle: 'Fotos, frases, personajes o diseños a todo color',
     category: 'Sublimación',
+    occasions: ['Cumpleaños', 'Graduación', 'Detalles rápidos'],
+    occasionTag: 'Con Foto o Frase',
     badge: 'CLÁSICO',
     trendingRank: 3,
     featured: true,
@@ -77,6 +84,8 @@ const CATALOG_ITEMS = [
     title: 'Franelas Personalizadas',
     subtitle: 'Estampados con fotos, ilustraciones o diseños especiales',
     category: 'Sublimación',
+    occasions: ['Cumpleaños', 'Graduación'],
+    occasionTag: 'Diseño a Medida',
     badge: 'PERSONALIZABLE',
     trendingRank: 4,
     price: 12,
@@ -92,6 +101,8 @@ const CATALOG_ITEMS = [
     title: 'Toppers para Tortas',
     subtitle: 'Diseños en capas con nombre, edad y temática favorita',
     category: 'Toppers y Papelería',
+    occasions: ['Cumpleaños', 'Graduación', 'Detalles rápidos'],
+    occasionTag: 'Nombre, Edad & Brillo',
     badge: 'DESTACADO',
     trendingRank: 5,
     price: 7,
@@ -99,7 +110,7 @@ const CATALOG_ITEMS = [
       'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=1400&q=85',
     description:
       'Toppers decorativos elaborados a mano con personajes, brillos y detalles personalizados para coronar tortas infantiles o de celebración.',
-    options: ['Infantil / Personaje', 'Cumpleaños / Nombre', 'Edición con Brillo'],
+    options: ['Infantil / Personaje', 'Cumpleaños / Nombre', 'Graduación / Brillo'],
     turnaround: '24 horas',
   },
   {
@@ -107,6 +118,8 @@ const CATALOG_ITEMS = [
     title: 'Llaveros & Stickers Personalizados',
     subtitle: 'Recuerdos pequeños, etiquetas y planchas hechas a medida',
     category: 'Toppers y Papelería',
+    occasions: ['Graduación', 'Detalles rápidos'],
+    occasionTag: 'Recuerdos & Etiquetas',
     badge: 'DETALLE RÁPIDO',
     price: 6,
     image:
@@ -168,13 +181,13 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
             onClick={() => onSelect(item)}
             className="group/card relative flex-shrink-0 w-[265px] sm:w-[325px] text-left focus:outline-none transition-all duration-300 group-hover/list:opacity-75 hover:!opacity-100 cursor-pointer"
           >
-            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 shadow-xl shadow-black/50 transition-all duration-300 group-hover/card:scale-[1.04] group-hover/card:border-[#EE2C5A]/75 group-hover/card:shadow-2xl group-hover/card:shadow-[#EE2C5A]/20">
+            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 ring-1 ring-white/10 shadow-xl shadow-black/50 transition-all duration-300 group-hover/card:scale-[1.04] group-hover/card:border-[#EE2C5A]/75 group-hover/card:shadow-2xl group-hover/card:shadow-[#EE2C5A]/20">
               <img
                 src={item.image}
                 alt={item.title}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0914]/55 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0914]/60 via-transparent to-transparent" />
 
               {item.badge && (
                 <span
@@ -199,9 +212,16 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
                   {item.trendingRank}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-wider text-[#EE2C5A] font-semibold">
-                    {item.category}
-                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[10px] uppercase tracking-wider text-[#EE2C5A] font-semibold truncate">
+                      {item.category}
+                    </p>
+                    {item.occasionTag && (
+                      <span className="text-[10px] text-white/45 truncate">
+                        {item.occasionTag}
+                      </span>
+                    )}
+                  </div>
                   <h3 className="text-sm sm:text-base font-semibold text-white leading-snug truncate">
                     {item.title}
                   </h3>
@@ -212,10 +232,17 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
               </div>
             ) : (
               <div className="mt-3 px-0.5">
-                <p className="text-[10px] uppercase tracking-wider text-[#EE2C5A] font-semibold">
-                  {item.category}
-                </p>
-                <h3 className="text-sm sm:text-base font-semibold text-white leading-snug truncate mt-0.5 group-hover/card:text-white">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] uppercase tracking-wider text-[#EE2C5A] font-semibold truncate">
+                    {item.category}
+                  </p>
+                  {item.occasionTag && (
+                    <span className="text-[10px] text-white/45 truncate">
+                      {item.occasionTag}
+                    </span>
+                  )}
+                </div>
+                <h3 className="text-sm sm:text-base font-semibold text-white leading-snug truncate mt-0.5">
                   {item.title}
                 </h3>
                 <p className="text-xs text-white/55 truncate mt-0.5">
@@ -232,6 +259,7 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState('Todos');
+  const [activeOccasion, setActiveOccasion] = useState('Todas');
   const [searchQuery, setSearchQuery] = useState('');
   const [heroIndex, setHeroIndex] = useState(0);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -241,33 +269,28 @@ export default function App() {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [cartPulse, setCartPulse] = useState(false);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const featuredItems = CATALOG_ITEMS.filter((item) => item.featured);
   const heroItem = featuredItems[heroIndex] || CATALOG_ITEMS[0];
 
+  const isPaused =
+    Boolean(selectedItem) ||
+    isCartOpen ||
+    searchQuery.trim() !== '' ||
+    activeCategory !== 'Todos' ||
+    activeOccasion !== 'Todas';
+
   useEffect(() => {
-    if (featuredItems.length <= 1) return;
-    if (
-      selectedItem ||
-      isCartOpen ||
-      searchQuery.trim() !== '' ||
-      activeCategory !== 'Todos'
-    ) {
-      return;
-    }
+    if (featuredItems.length <= 1 || isPaused) return;
 
     const timer = setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % featuredItems.length);
     }, 5000);
 
     return () => clearInterval(timer);
-  }, [
-    featuredItems.length,
-    selectedItem,
-    isCartOpen,
-    searchQuery,
-    activeCategory,
-  ]);
+  }, [featuredItems.length, isPaused]);
 
   const categories = [
     'Todos',
@@ -275,6 +298,14 @@ export default function App() {
     'Cajas y Regalos',
     'Sublimación',
     'Toppers y Papelería',
+  ];
+
+  const occasions = [
+    'Todas',
+    'Para mamá',
+    'Cumpleaños',
+    'Graduación',
+    'Detalles rápidos',
   ];
 
   const openModal = (item) => {
@@ -315,6 +346,9 @@ export default function App() {
       ];
     });
 
+    setCartPulse(true);
+    setTimeout(() => setCartPulse(false), 450);
+
     setAddedFeedback(true);
     setTimeout(() => {
       setAddedFeedback(false);
@@ -344,16 +378,14 @@ export default function App() {
     0
   );
 
-  const sendCartWhatsApp = () => {
-    if (cart.length === 0) return;
-
+  const buildOrderMessage = () => {
     const lines = cart.map((entry, idx) => {
       const subtotal = entry.price * entry.quantity;
       const notePart = entry.note ? `\n   _Nota:_ ${entry.note}` : '';
       return `${idx + 1}. *${entry.title}* (${entry.option}) x${entry.quantity} — $${subtotal}${notePart}`;
     });
 
-    const message = [
+    return [
       `Hola *${BRAND_NAME}*, quiero encargar este pedido:`,
       '',
       ...lines,
@@ -361,18 +393,42 @@ export default function App() {
       `*Total estimado:* $${totalEstimated}`,
       '¿Me confirman disponibilidad para enviar fotos o detalles del diseño?',
     ].join('\n');
+  };
 
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  const sendCartWhatsApp = () => {
+    if (cart.length === 0) return;
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+      buildOrderMessage()
+    )}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
+
+  const copyOrderSummary = async () => {
+    if (cart.length === 0) return;
+    try {
+      await navigator.clipboard.writeText(buildOrderMessage());
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2000);
+    } catch {
+      setCopiedSummary(false);
+    }
+  };
+
+  const hasActiveFilter =
+    activeCategory !== 'Todos' ||
+    activeOccasion !== 'Todas' ||
+    searchQuery.trim() !== '';
 
   const filteredItems = CATALOG_ITEMS.filter((item) => {
     const matchesCat =
       activeCategory === 'Todos' || item.category === activeCategory;
+    const matchesOccasion =
+      activeOccasion === 'Todas' ||
+      (item.occasions && item.occasions.includes(activeOccasion));
     const matchesSearch =
       item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       item.subtitle.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
+    return matchesCat && matchesOccasion && matchesSearch;
   });
 
   const trendingItems = CATALOG_ITEMS.filter((i) => i.trendingRank).sort(
@@ -434,7 +490,9 @@ export default function App() {
             <button
               onClick={() => setIsCartOpen(true)}
               aria-label="Abrir pedido"
-              className="relative px-3 py-1.5 rounded-full bg-[#19152F] hover:bg-[#EE2C5A]/20 border border-white/15 hover:border-[#EE2C5A]/50 text-xs font-semibold flex items-center gap-1.5 transition-all duration-300 cursor-pointer"
+              className={`relative px-3 py-1.5 rounded-full bg-[#19152F] hover:bg-[#EE2C5A]/20 border border-white/15 hover:border-[#EE2C5A]/50 text-xs font-semibold flex items-center gap-1.5 transition-all duration-300 cursor-pointer ${
+                cartPulse ? 'scale-105 border-[#EE2C5A]' : ''
+              }`}
             >
               <ShoppingBag className="w-4 h-4 text-[#EE2C5A]" />
               <span className="hidden sm:inline">Pedido</span>
@@ -498,19 +556,29 @@ export default function App() {
                 </a>
               </div>
 
+              {/* Barra de progreso en cada destacado */}
               <div className="mt-7 flex items-center gap-2.5">
-                {featuredItems.map((feat, idx) => (
-                  <button
-                    key={feat.id}
-                    onClick={() => setHeroIndex(idx)}
-                    aria-label={`Ver destacado: ${feat.title}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      heroIndex === idx
-                        ? 'w-10 bg-[#EE2C5A]'
-                        : 'w-4 bg-white/30 hover:bg-white/60'
-                    }`}
-                  />
-                ))}
+                {featuredItems.map((feat, idx) => {
+                  const isCurrent = heroIndex === idx;
+                  return (
+                    <button
+                      key={feat.id}
+                      onClick={() => setHeroIndex(idx)}
+                      aria-label={`Ver destacado: ${feat.title}`}
+                      className="relative h-1.5 w-10 rounded-full bg-white/25 overflow-hidden transition-all duration-300 cursor-pointer"
+                    >
+                      {isCurrent && (
+                        <span
+                          key={`${heroItem.id}-${isPaused ? 'paused' : 'run'}`}
+                          style={{
+                            animationPlayState: isPaused ? 'paused' : 'running',
+                          }}
+                          className="block h-full bg-[#EE2C5A] rounded-full animate-hero-progress"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
                 <span className="ml-2 text-[11px] text-white/50">
                   {heroIndex + 1} / {featuredItems.length} destacados
                 </span>
@@ -520,36 +588,61 @@ export default function App() {
         </div>
       </section>
 
-      <div className="lg:hidden px-5 pt-2 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setActiveCategory(cat)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium flex-shrink-0 border transition-all duration-300 cursor-pointer ${
-              activeCategory === cat
-                ? 'bg-[#EE2C5A] text-white border-[#EE2C5A]'
-                : 'bg-[#19152F] text-white/75 border-white/10'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+      {/* FILTROS POR OCASIÓN + CATEGORÍA MÓVIL */}
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 pt-3 pb-2 space-y-2.5">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <span className="text-[11px] uppercase tracking-wider text-white/45 font-semibold flex-shrink-0 mr-1">
+            Ocasión:
+          </span>
+          {occasions.map((occ) => (
+            <button
+              key={occ}
+              onClick={() => setActiveOccasion(occ)}
+              className={`px-3.5 py-1 rounded-full text-xs font-medium flex-shrink-0 border transition-all duration-300 cursor-pointer ${
+                activeOccasion === occ
+                  ? 'bg-[#EE2C5A]/20 text-white border-[#EE2C5A]'
+                  : 'bg-[#19152F]/70 text-white/65 border-white/10 hover:text-white'
+              }`}
+            >
+              {occ}
+            </button>
+          ))}
+        </div>
+
+        <div className="lg:hidden flex gap-2 overflow-x-auto no-scrollbar">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-4 py-1.5 rounded-full text-xs font-medium flex-shrink-0 border transition-all duration-300 cursor-pointer ${
+                activeCategory === cat
+                  ? 'bg-[#EE2C5A] text-white border-[#EE2C5A]'
+                  : 'bg-[#19152F] text-white/75 border-white/10'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
       </div>
 
       <main className="relative pb-24">
         <div className="pointer-events-none absolute top-1/3 right-0 w-80 h-80 rounded-full bg-[#EE2C5A]/10 blur-3xl" />
 
-        {activeCategory !== 'Todos' || searchQuery.trim() !== '' ? (
+        {hasActiveFilter ? (
           <section className="max-w-7xl mx-auto px-5 sm:px-10 pt-4">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between gap-3 mb-6">
               <h2 className="text-xl sm:text-2xl font-semibold">
                 {searchQuery
                   ? `Resultados para "${searchQuery}"`
+                  : activeOccasion !== 'Todas'
+                  ? `Ideal para: ${activeOccasion}`
                   : `Categoría: ${activeCategory}`}
               </h2>
               <button
                 onClick={() => {
                   setActiveCategory('Todos');
+                  setActiveOccasion('Todas');
                   setSearchQuery('');
                 }}
                 className="text-xs text-[#EE2C5A] hover:underline cursor-pointer"
@@ -571,7 +664,7 @@ export default function App() {
                   <button
                     key={item.id}
                     onClick={() => openModal(item)}
-                    className="group text-left rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 hover:border-[#EE2C5A]/65 transition-all duration-300 cursor-pointer"
+                    className="group text-left rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 ring-1 ring-white/10 hover:border-[#EE2C5A]/65 transition-all duration-300 cursor-pointer"
                   >
                     <div className="aspect-[16/10] overflow-hidden relative">
                       <img
@@ -584,9 +677,16 @@ export default function App() {
                       </span>
                     </div>
                     <div className="p-4">
-                      <span className="text-[11px] uppercase tracking-wider text-[#EE2C5A] font-semibold">
-                        {item.category}
-                      </span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] uppercase tracking-wider text-[#EE2C5A] font-semibold">
+                          {item.category}
+                        </span>
+                        {item.occasionTag && (
+                          <span className="text-[10px] text-white/45">
+                            {item.occasionTag}
+                          </span>
+                        )}
+                      </div>
                       <h3 className="text-base font-semibold mt-0.5">
                         {item.title}
                       </h3>
@@ -626,7 +726,7 @@ export default function App() {
         )}
 
         <section className="max-w-7xl mx-auto px-5 sm:px-10 mt-14">
-          <div className="rounded-3xl bg-[#19152F]/85 backdrop-blur-xl border border-white/10 p-6 sm:p-10 shadow-2xl">
+          <div className="rounded-3xl bg-[#19152F]/85 backdrop-blur-xl border border-white/10 ring-1 ring-white/10 p-6 sm:p-10 shadow-2xl">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-6">
               Tu regalo listo en 3 pasos
             </h2>
@@ -667,7 +767,9 @@ export default function App() {
       {totalItemsCount > 0 && (
         <button
           onClick={() => setIsCartOpen(true)}
-          className="fixed bottom-5 right-5 z-40 px-5 py-3.5 rounded-2xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center gap-3 shadow-2xl shadow-[#EE2C5A]/40 border border-white/20 transition-all duration-300 cursor-pointer"
+          className={`fixed bottom-5 right-5 z-40 px-5 py-3.5 rounded-2xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center gap-3 shadow-2xl shadow-[#EE2C5A]/40 border border-white/20 transition-all duration-300 cursor-pointer ${
+            cartPulse ? 'scale-105' : ''
+          }`}
         >
           <ShoppingBag className="w-4 h-4" />
           <span>Ver pedido ({totalItemsCount})</span>
@@ -693,7 +795,7 @@ export default function App() {
           onClick={() => setSelectedItem(null)}
         >
           <div
-            className="relative w-full max-w-2xl rounded-3xl bg-[#19152F] border border-white/15 overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="relative w-full max-w-2xl rounded-3xl bg-[#19152F] border border-white/15 ring-1 ring-white/10 overflow-hidden shadow-2xl max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -720,6 +822,11 @@ export default function App() {
                     <Clock className="w-3 h-3 text-[#EE2C5A]" />
                     {selectedItem.turnaround}
                   </span>
+                  {selectedItem.occasionTag && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#0b0914]/75 text-white/75 border border-white/10">
+                      {selectedItem.occasionTag}
+                    </span>
+                  )}
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-bold text-white mt-2">
                   {selectedItem.title}
@@ -823,7 +930,7 @@ export default function App() {
           onClick={() => setIsCartOpen(false)}
         >
           <div
-            className="relative w-full max-w-xl rounded-3xl bg-[#19152F] border border-white/15 overflow-hidden shadow-2xl max-h-[88vh] flex flex-col"
+            className="relative w-full max-w-xl rounded-3xl bg-[#19152F] border border-white/15 ring-1 ring-white/10 overflow-hidden shadow-2xl max-h-[88vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
@@ -910,7 +1017,12 @@ export default function App() {
             </div>
 
             {cart.length > 0 && (
-              <div className="p-6 border-t border-white/10 bg-[#0b0914]/50 space-y-4">
+              <div className="p-6 border-t border-white/10 bg-[#0b0914]/50 space-y-3">
+                <p className="text-[11px] text-white/55">
+                  Al abrir WhatsApp podrás adjuntar la foto, referencia o diseño
+                  para cada detalle.
+                </p>
+
                 <div className="flex items-center justify-between">
                   <span className="text-xs uppercase tracking-wider text-white/60 font-semibold">
                     Total estimado ({totalItemsCount}{' '}
@@ -921,13 +1033,32 @@ export default function App() {
                   </span>
                 </div>
 
-                <button
-                  onClick={sendCartWhatsApp}
-                  className="w-full py-3.5 rounded-xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  Enviar pedido completo por WhatsApp
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    onClick={copyOrderSummary}
+                    className="py-3 px-4 rounded-xl bg-[#19152F] hover:bg-white/10 text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 border border-white/15 transition-all duration-300 cursor-pointer"
+                  >
+                    {copiedSummary ? (
+                      <>
+                        <Check className="w-4 h-4 text-[#EE2C5A]" />
+                        Resumen copiado
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-4 h-4 text-[#EE2C5A]" />
+                        Copiar resumen
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    onClick={sendCartWhatsApp}
+                    className="py-3 px-4 rounded-xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    Enviar por WhatsApp
+                  </button>
+                </div>
               </div>
             )}
           </div>

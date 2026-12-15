@@ -5,6 +5,19 @@
   --color-alas-magenta: #ee2c5a;
 }
 
+@keyframes heroProgressFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.animate-hero-progress {
+  animation: heroProgressFill 5s linear forwards;
+}
+
 @layer base {
   html, body {
     background-color: #0b0914;
