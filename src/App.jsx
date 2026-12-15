@@ -16,7 +16,7 @@ import {
   Plus,
   Minus,
   Clock,
-  FileText,
+  Image as ImageIcon,
   Share2,
   ChevronDown,
   MapPin,
@@ -43,7 +43,7 @@ const FAQ_ITEMS = [
   },
   {
     q: '¿Cómo envío la foto, nombre o diseño para sublimar o armar?',
-    a: 'Armas tu pedido aquí, descargas tu recibo en PDF si deseas guardarlo y al abrir WhatsApp envías la foto en buena resolución junto con tu nota, nombre, edad o temática.',
+    a: 'Armas tu pedido aquí, generas tu imagen de recibo y en WhatsApp envías la foto en buena resolución junto con tu nota, nombre, edad o temática.',
   },
   {
     q: '¿Hacen entregas o retiro en el taller?',
@@ -162,12 +162,34 @@ const CATALOG_ITEMS = [
   },
 ];
 
-function escapeHtml(text = '') {
-  return String(text)
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>')
-    .replace(/"/g, '"');
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  if (words.length === 0) return [];
+  const lines = [];
+  let current = words[0];
+
+  for (let i = 1; i < words.length; i += 1) {
+    const candidate = `${current} ${words[i]}`;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate;
+    } else {
+      lines.push(current);
+      current = words[i];
+    }
+  }
+  lines.push(current);
+  return lines;
+}
+
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
 }
 
 function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
@@ -325,6 +347,7 @@ export default function App() {
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [cartPulse, setCartPulse] = useState(false);
   const [sharedCatalog, setSharedCatalog] = useState(false);
+  const [sendingReceipt, setSendingReceipt] = useState(false);
 
   useEffect(() => {
     try {
@@ -467,331 +490,292 @@ export default function App() {
   const zoneText =
     deliveryMode === 'Delivery' && deliveryZone.trim()
       ? deliveryZone.trim()
-      : '';
+      : 'Por coordinar';
 
-  const buildOrderMessage = () => {
-    const lines = cart.map((entry, idx) => {
+  const generateReceiptImageFile = async (folio) => {
+    const width = 900;
+    const measureCanvas = document.createElement('canvas');
+    const mCtx = measureCanvas.getContext('2d');
+
+    const descMaxWidth = 500;
+    const preparedRows = cart.map((entry, idx) => {
       const subtotal = entry.unitPrice * entry.quantity;
-      const addonsPart =
+      const titleText = `${idx + 1}. ${entry.title} (${entry.option}) x${entry.quantity}`;
+      const extrasText =
         entry.addons && entry.addons.length > 0
-          ? `\n   _Extras:_ ${entry.addons.join(', ')}`
+          ? `Extras: ${entry.addons.join(', ')}`
           : '';
-      const notePart = entry.note ? `\n   _Nota:_ ${entry.note}` : '';
-      return `${idx + 1}. *${entry.title}* (${entry.option}) x${entry.quantity} — $${subtotal}${addonsPart}${notePart}`;
+      const noteText = entry.note ? `Nota: ${entry.note}` : '';
+
+      mCtx.font = 'bold 22px sans-serif';
+      const titleLines = wrapCanvasText(mCtx, titleText, descMaxWidth);
+
+      mCtx.font = '17px sans-serif';
+      const extrasLines = extrasText
+        ? wrapCanvasText(mCtx, extrasText, descMaxWidth)
+        : [];
+      const noteLines = noteText
+        ? wrapCanvasText(mCtx, noteText, descMaxWidth)
+        : [];
+
+      const rowHeight =
+        Math.max(
+          54,
+          titleLines.length * 28 +
+            extrasLines.length * 22 +
+            noteLines.length * 22 +
+            26
+        );
+
+      return {
+        titleLines,
+        extrasLines,
+        noteLines,
+        subtotal,
+        rowHeight,
+      };
     });
 
-    return [
-      `Hola *${BRAND_NAME}* (${WHATSAPP_DISPLAY}), este es el detalle de mi pedido:`,
-      '',
-      ...lines,
-      '',
-      `*Fecha requerida:* ${cleanDateText}`,
-      `*Entrega:* ${deliveryMode}${zoneText ? ` (${zoneText})` : ''}`,
-      `*Total estimado:* $${totalEstimated}`,
-      '¿Me confirman disponibilidad para enviar fotos o detalles del diseño?',
-    ].join('\n');
+    const rowsTotalHeight = preparedRows.reduce((acc, r) => acc + r.rowHeight, 0);
+    const height = Math.max(760, 440 + rowsTotalHeight);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+
+    // Fondo estilo Alas Dulces (#0b0914 + #19152F + #EE2C5A)
+    ctx.fillStyle = '#0b0914';
+    ctx.fillRect(0, 0, width, height);
+
+    drawRoundedRect(ctx, 32, 32, width - 64, height - 64, 32);
+    ctx.fillStyle = '#19152f';
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.stroke();
+
+    // Cabecera con acento magenta
+    const headerGrad = ctx.createLinearGradient(32, 32, width - 32, 190);
+    headerGrad.addColorStop(0, '#19152f');
+    headerGrad.addColorStop(1, '#3c1134');
+    drawRoundedRect(ctx, 32, 32, width - 64, 155, 32);
+    ctx.fillStyle = headerGrad;
+    ctx.fill();
+
+    drawRoundedRect(ctx, 64, 56, 156, 28, 14);
+    ctx.fillStyle = '#ee2c5a';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('RECIBO DE PEDIDO', 80, 75);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(BRAND_NAME, 64, 122);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.font = '16px sans-serif';
+    ctx.fillText(BRAND_TAGLINE, 64, 152);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ff7a98';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(`Folio #${folio}`, width - 64, 92);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.font = '15px sans-serif';
+    ctx.fillText(`WhatsApp: ${WHATSAPP_DISPLAY}`, width - 64, 122);
+    ctx.fillText(
+      new Date().toLocaleDateString('es-VE', { dateStyle: 'medium' }),
+      width - 64,
+      148
+    );
+    ctx.textAlign = 'left';
+
+    // Cajas de fecha y entrega
+    const boxY = 212;
+    const boxW = (width - 128 - 24) / 3;
+    const infoCards = [
+      { label: 'FECHA REQUERIDA', value: cleanDateText },
+      { label: 'MODALIDAD', value: deliveryMode },
+      { label: 'SECTOR / REFERENCIA', value: zoneText },
+    ];
+
+    infoCards.forEach((card, i) => {
+      const x = 64 + i * (boxW + 12);
+      drawRoundedRect(ctx, x, boxY, boxW, 82, 16);
+      ctx.fillStyle = '#0b0914';
+      ctx.fill();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText(card.label, x + 16, boxY + 28);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(card.value.slice(0, 24), x + 16, boxY + 58);
+    });
+
+    // Encabezado de ítems
+    let cursorY = 332;
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('DESCRIPCIÓN DEL PEDIDO', 64, cursorY);
+    ctx.textAlign = 'right';
+    ctx.fillText('SUBTOTAL', width - 64, cursorY);
+    ctx.textAlign = 'left';
+
+    cursorY += 14;
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(64, cursorY);
+    ctx.lineTo(width - 64, cursorY);
+    ctx.stroke();
+    cursorY += 28;
+
+    preparedRows.forEach((row) => {
+      let lineY = cursorY;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px sans-serif';
+      row.titleLines.forEach((line) => {
+        ctx.fillText(line, 64, lineY);
+        lineY += 28;
+      });
+
+      ctx.fillStyle = 'rgba(255,255,255,0.68)';
+      ctx.font = '17px sans-serif';
+      row.extrasLines.forEach((line) => {
+        ctx.fillText(line, 64, lineY);
+        lineY += 22;
+      });
+
+      ctx.fillStyle = '#ff9cb2';
+      ctx.font = '17px sans-serif';
+      row.noteLines.forEach((line) => {
+        ctx.fillText(line, 64, lineY);
+        lineY += 22;
+      });
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText(`$${row.subtotal}`, width - 64, cursorY + 4);
+      ctx.textAlign = 'left';
+
+      cursorY += row.rowHeight;
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.beginPath();
+      ctx.moveTo(64, cursorY - 10);
+      ctx.lineTo(width - 64, cursorY - 10);
+      ctx.stroke();
+    });
+
+    // Barra total
+    cursorY += 8;
+    drawRoundedRect(ctx, 64, cursorY, width - 128, 76, 18);
+    ctx.fillStyle = '#0b0914';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(238,44,90,0.6)';
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.68)';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(
+      `TOTAL ESTIMADO (${totalItemsCount} ${
+        totalItemsCount === 1 ? 'ARTÍCULO' : 'ARTÍCULOS'
+      })`,
+      88,
+      cursorY + 46
+    );
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ee2c5a';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillText(`$${totalEstimated}`, width - 88, cursorY + 50);
+    ctx.textAlign = 'left';
+
+    cursorY += 108;
+    ctx.fillStyle = 'rgba(255,255,255,0.58)';
+    ctx.font = '15px sans-serif';
+    ctx.fillText(
+      `Adjunta este recibo y tus fotos de diseño al WhatsApp ${WHATSAPP_DISPLAY}.`,
+      64,
+      cursorY
+    );
+
+    const blob = await new Promise((resolve) =>
+      canvas.toBlob((b) => resolve(b), 'image/png')
+    );
+    if (!blob) return null;
+
+    return new File([blob], `Recibo-${BRAND_NAME.replace(/\s+/g, '-')}-${folio}.png`, {
+      type: 'image/png',
+    });
   };
 
-  const sendCartWhatsApp = () => {
-    if (cart.length === 0) return;
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      buildOrderMessage()
-    )}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+  const triggerDownloadFile = (file) => {
+    const objectUrl = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
   };
 
-  const downloadPdfReceipt = () => {
-    if (cart.length === 0) return;
+  const handleDownloadReceiptPng = async () => {
+    if (cart.length === 0 || sendingReceipt) return;
+    setSendingReceipt(true);
+    try {
+      const folio = `AD-${String(Date.now()).slice(-6)}`;
+      const file = await generateReceiptImageFile(folio);
+      if (file) triggerDownloadFile(file);
+    } finally {
+      setSendingReceipt(false);
+    }
+  };
 
-    const receiptWindow = window.open('', '_blank', 'width=820,height=920');
-    if (!receiptWindow) return;
+  const handleShareReceiptToWhatsApp = async () => {
+    if (cart.length === 0 || sendingReceipt) return;
+    setSendingReceipt(true);
+    try {
+      const folio = `AD-${String(Date.now()).slice(-6)}`;
+      const file = await generateReceiptImageFile(folio);
+      if (!file) return;
 
-    const folio = `AD-${String(Date.now()).slice(-6)}`;
-    const nowFormatted = new Date().toLocaleString('es-VE', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    });
+      if (
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        (!navigator.canShare || navigator.canShare({ files: [file] }))
+      ) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `Recibo ${BRAND_NAME} #${folio}`,
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
 
-    const rowsHtml = cart
-      .map((entry, idx) => {
-        const subtotal = entry.unitPrice * entry.quantity;
-        const extrasHtml =
-          entry.addons && entry.addons.length > 0
-            ? `<div class="meta">Extras: ${escapeHtml(entry.addons.join(', '))}</div>`
-            : '';
-        const noteHtml = entry.note
-          ? `<div class="note">Detalle / Dedicatoria: ${escapeHtml(entry.note)}</div>`
-          : '';
-
-        return `
-          <tr>
-            <td class="idx">${idx + 1}</td>
-            <td>
-              <div class="item-title">${escapeHtml(entry.title)}</div>
-              <div class="meta">Presentación: ${escapeHtml(entry.option)} · $${entry.unitPrice} c/u</div>
-              ${extrasHtml}
-              ${noteHtml}
-            </td>
-            <td class="center">${entry.quantity}</td>
-            <td class="right bold">$${subtotal}</td>
-          </tr>
-        `;
-      })
-      .join('');
-
-    const receiptHtml = `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <title>Recibo ${escapeHtml(BRAND_NAME)} - ${escapeHtml(folio)}</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0b0914;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 28px 18px;
+      // Respaldo: descarga la imagen PNG y abre el chat de 0412-5113763 con folio corto
+      triggerDownloadFile(file);
+      const shortNotice = `Recibo #${folio} — ${BRAND_NAME} (${WHATSAPP_DISPLAY})`;
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+        shortNotice
+      )}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    } finally {
+      setSendingReceipt(false);
     }
-    .sheet {
-      max-width: 720px;
-      margin: 0 auto;
-      background: #19152f;
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 24px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
-    }
-    .header {
-      background: linear-gradient(135deg, #19152f 0%, #2a1336 65%, #ee2c5a 160%);
-      padding: 28px 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
-    }
-    .brand-badge {
-      display: inline-block;
-      background: #ee2c5a;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-    .brand-name {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .brand-tag {
-      font-size: 12px;
-      color: rgba(255,255,255,0.72);
-      margin-top: 4px;
-    }
-    .receipt-meta {
-      text-align: right;
-      font-size: 12px;
-      color: rgba(255,255,255,0.8);
-      line-height: 1.6;
-    }
-    .folio {
-      font-size: 14px;
-      font-weight: 700;
-      color: #ff6b8b;
-    }
-    .body {
-      padding: 28px 32px;
-    }
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .info-box {
-      background: #0b0914;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-    .info-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: rgba(255,255,255,0.5);
-      margin-bottom: 4px;
-    }
-    .info-val {
-      font-size: 13px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 22px;
-    }
-    th {
-      text-align: left;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: rgba(255,255,255,0.55);
-      padding: 10px 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.14);
-    }
-    th.center, td.center { text-align: center; }
-    th.right, td.right { text-align: right; }
-    td {
-      padding: 14px 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      vertical-align: top;
-      font-size: 13px;
-    }
-    td.idx { color: rgba(255,255,255,0.45); width: 28px; }
-    .item-title { font-weight: 700; color: #ffffff; }
-    .meta { font-size: 12px; color: rgba(255,255,255,0.68); margin-top: 3px; }
-    .note {
-      font-size: 12px;
-      color: #ff9cb2;
-      margin-top: 4px;
-      background: rgba(238,44,90,0.12);
-      padding: 5px 8px;
-      border-radius: 8px;
-    }
-    .bold { font-weight: 700; }
-    .total-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0b0914;
-      border: 1px solid rgba(238,44,90,0.45);
-      border-radius: 16px;
-      padding: 16px 20px;
-      margin-bottom: 18px;
-    }
-    .total-label {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: rgba(255,255,255,0.65);
-    }
-    .total-amount {
-      font-size: 26px;
-      font-weight: 800;
-      color: #ee2c5a;
-    }
-    .footer-note {
-      font-size: 12px;
-      color: rgba(255,255,255,0.62);
-      line-height: 1.6;
-    }
-    .actions {
-      max-width: 720px;
-      margin: 18px auto 0;
-      display: flex;
-      gap: 12px;
-      justify-content: flex-end;
-    }
-    button.btn-print {
-      background: #ee2c5a;
-      color: #fff;
-      border: none;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    @media print {
-      body { background: #ffffff; color: #111111; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .actions { display: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="sheet">
-    <div class="header">
-      <div>
-        <div class="brand-badge">Recibo de Pedido</div>
-        <div class="brand-name">${escapeHtml(BRAND_NAME)}</div>
-        <div class="brand-tag">${escapeHtml(BRAND_TAGLINE)}</div>
-      </div>
-      <div class="receipt-meta">
-        <div class="folio">Folio #${escapeHtml(folio)}</div>
-        <div>${escapeHtml(nowFormatted)}</div>
-        <div>WhatsApp: ${escapeHtml(WHATSAPP_DISPLAY)}</div>
-      </div>
-    </div>
-
-    <div class="body">
-      <div class="info-grid">
-        <div class="info-box">
-          <div class="info-label">Fecha requerida</div>
-          <div class="info-val">${escapeHtml(cleanDateText)}</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Modalidad</div>
-          <div class="info-val">${escapeHtml(deliveryMode)}</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">Sector / Referencia</div>
-          <div class="info-val">${escapeHtml(zoneText || 'Por coordinar')}</div>
-        </div>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Descripción del encargo</th>
-            <th class="center">Cant.</th>
-            <th class="right">Subtotal</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rowsHtml}
-        </tbody>
-      </table>
-
-      <div class="total-bar">
-        <div class="total-label">Total estimado (${totalItemsCount} ${
-      totalItemsCount === 1 ? 'artículo' : 'artículos'
-    })</div>
-        <div class="total-amount">$${totalEstimated}</div>
-      </div>
-
-      <p class="footer-note">
-        Comprobante generado desde el catálogo de <strong>${escapeHtml(
-          BRAND_NAME
-        )}</strong>. Envía este recibo y tus fotos o referencias al WhatsApp <strong>${escapeHtml(
-      WHATSAPP_DISPLAY
-    )}</strong> para confirmar disponibilidad y producción.
-      </p>
-    </div>
-  </div>
-
-  <div class="actions">
-    <button class="btn-print" onclick="window.print()">Guardar / Imprimir PDF</button>
-  </div>
-
-  <script>
-    window.addEventListener('load', function () {
-      setTimeout(function () {
-        window.print();
-      }, 300);
-    });
-  </script>
-</body>
-</html>`;
-
-    receiptWindow.document.open();
-    receiptWindow.document.write(receiptHtml);
-    receiptWindow.document.close();
   };
 
   const handleShareCatalog = async () => {
@@ -1571,8 +1555,8 @@ export default function App() {
             {cart.length > 0 && (
               <div className="p-6 border-t border-white/10 bg-[#0b0914]/50 space-y-3">
                 <p className="text-[11px] text-white/55">
-                  Genera el recibo en PDF o envía la descripción directo al
-                  WhatsApp {WHATSAPP_DISPLAY} para adjuntar fotos o referencias.
+                  Genera el recibo en imagen PNG y compártelo o envíalo al
+                  WhatsApp {WHATSAPP_DISPLAY}.
                 </p>
 
                 <div className="flex items-center justify-between">
@@ -1588,20 +1572,22 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                   <button
                     type="button"
-                    onClick={downloadPdfReceipt}
-                    className="py-3 px-4 rounded-xl bg-[#19152F] hover:bg-white/10 text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 border border-white/15 transition-all duration-300 cursor-pointer"
+                    disabled={sendingReceipt}
+                    onClick={handleDownloadReceiptPng}
+                    className="py-3 px-4 rounded-xl bg-[#19152F] hover:bg-white/10 text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 border border-white/15 transition-all duration-300 cursor-pointer disabled:opacity-60"
                   >
-                    <FileText className="w-4 h-4 text-[#EE2C5A]" />
-                    Recibo PDF
+                    <ImageIcon className="w-4 h-4 text-[#EE2C5A]" />
+                    {sendingReceipt ? 'Generando...' : 'Descargar PNG'}
                   </button>
 
                   <button
                     type="button"
-                    onClick={sendCartWhatsApp}
-                    className="py-3 px-4 rounded-xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
+                    disabled={sendingReceipt}
+                    onClick={handleShareReceiptToWhatsApp}
+                    className="py-3 px-4 rounded-xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-[#EE2C5A]/30 cursor-pointer disabled:opacity-60"
                   >
-                    <MessageCircle className="w-4 h-4" />
-                    Enviar por WhatsApp
+                    <Share2 className="w-4 h-4" />
+                    {sendingReceipt ? 'Preparando...' : 'Recibo a WhatsApp'}
                   </button>
                 </div>
               </div>
