@@ -21,6 +21,7 @@ import {
   ChevronDown,
   MapPin,
   Calendar,
+  LayoutGrid,
 } from 'lucide-react';
 
 // Número de WhatsApp destino en formato internacional (Venezuela: 58 + 4125113763)
@@ -344,10 +345,13 @@ export default function App() {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [confirmClearCart, setConfirmClearCart] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [cartPulse, setCartPulse] = useState(false);
   const [sharedCatalog, setSharedCatalog] = useState(false);
   const [sendingReceipt, setSendingReceipt] = useState(false);
+
+  const catalogSectionRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -356,6 +360,16 @@ export default function App() {
       // Ignorar si el almacenamiento está restringido
     }
   }, [cart]);
+
+  useEffect(() => {
+    if (!confirmClearCart) return;
+    const timeout = setTimeout(() => setConfirmClearCart(false), 3500);
+    return () => clearTimeout(timeout);
+  }, [confirmClearCart]);
+
+  useEffect(() => {
+    if (!isCartOpen) setConfirmClearCart(false);
+  }, [isCartOpen]);
 
   const featuredItems = CATALOG_ITEMS.filter((item) => item.featured);
   const heroItem = featuredItems[heroIndex] || CATALOG_ITEMS[0];
@@ -392,6 +406,18 @@ export default function App() {
     'Graduación',
     'Detalles rápidos',
   ];
+
+  const goToFullCatalog = () => {
+    setActiveCategory('Todos');
+    setActiveOccasion('Todas');
+    setSearchQuery('');
+    requestAnimationFrame(() => {
+      catalogSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  };
 
   const openModal = (item) => {
     setSelectedItem(item);
@@ -480,6 +506,15 @@ export default function App() {
     setCart((prev) => prev.filter((entry) => entry.cartKey !== cartKey));
   };
 
+  const handleClearCartClick = () => {
+    if (!confirmClearCart) {
+      setConfirmClearCart(true);
+      return;
+    }
+    setCart([]);
+    setConfirmClearCart(false);
+  };
+
   const totalItemsCount = cart.reduce((acc, item) => acc + item.quantity, 0);
   const totalEstimated = cart.reduce(
     (acc, item) => acc + item.unitPrice * item.quantity,
@@ -518,14 +553,13 @@ export default function App() {
         ? wrapCanvasText(mCtx, noteText, descMaxWidth)
         : [];
 
-      const rowHeight =
-        Math.max(
-          54,
-          titleLines.length * 28 +
-            extrasLines.length * 22 +
-            noteLines.length * 22 +
-            26
-        );
+      const rowHeight = Math.max(
+        54,
+        titleLines.length * 28 +
+          extrasLines.length * 22 +
+          noteLines.length * 22 +
+          26
+      );
 
       return {
         titleLines,
@@ -544,7 +578,6 @@ export default function App() {
     canvas.height = height;
     const ctx = canvas.getContext('2d');
 
-    // Fondo estilo Alas Dulces (#0b0914 + #19152F + #EE2C5A)
     ctx.fillStyle = '#0b0914';
     ctx.fillRect(0, 0, width, height);
 
@@ -555,7 +588,6 @@ export default function App() {
     ctx.strokeStyle = 'rgba(255,255,255,0.14)';
     ctx.stroke();
 
-    // Cabecera con acento magenta
     const headerGrad = ctx.createLinearGradient(32, 32, width - 32, 190);
     headerGrad.addColorStop(0, '#19152f');
     headerGrad.addColorStop(1, '#3c1134');
@@ -593,7 +625,6 @@ export default function App() {
     );
     ctx.textAlign = 'left';
 
-    // Cajas de fecha y entrega
     const boxY = 212;
     const boxW = (width - 128 - 24) / 3;
     const infoCards = [
@@ -620,7 +651,6 @@ export default function App() {
       ctx.fillText(card.value.slice(0, 24), x + 16, boxY + 58);
     });
 
-    // Encabezado de ítems
     let cursorY = 332;
     ctx.fillStyle = 'rgba(255,255,255,0.55)';
     ctx.font = 'bold 13px sans-serif';
@@ -675,7 +705,6 @@ export default function App() {
       ctx.stroke();
     });
 
-    // Barra total
     cursorY += 8;
     drawRoundedRect(ctx, 64, cursorY, width - 128, 76, 18);
     ctx.fillStyle = '#0b0914';
@@ -714,9 +743,11 @@ export default function App() {
     );
     if (!blob) return null;
 
-    return new File([blob], `Recibo-${BRAND_NAME.replace(/\s+/g, '-')}-${folio}.png`, {
-      type: 'image/png',
-    });
+    return new File(
+      [blob],
+      `Recibo-${BRAND_NAME.replace(/\s+/g, '-')}-${folio}.png`,
+      { type: 'image/png' }
+    );
   };
 
   const triggerDownloadFile = (file) => {
@@ -766,7 +797,6 @@ export default function App() {
         }
       }
 
-      // Respaldo: descarga la imagen PNG y abre el chat de 0412-5113763 con folio corto
       triggerDownloadFile(file);
       const shortNotice = `Recibo #${folio} — ${BRAND_NAME} (${WHATSAPP_DISPLAY})`;
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
@@ -946,17 +976,14 @@ export default function App() {
                   Personalizar · ${heroItem.price}
                 </button>
 
-                <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                    `Hola ${BRAND_NAME}, quiero cotizar un regalo personalizado.`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-5 py-3.5 rounded-xl bg-[#19152F]/85 hover:bg-[#19152F] backdrop-blur-md border border-white/15 hover:border-white/35 text-white font-medium text-sm flex items-center gap-2 transition-all duration-300"
+                <button
+                  type="button"
+                  onClick={goToFullCatalog}
+                  className="px-5 py-3.5 rounded-xl bg-[#19152F]/85 hover:bg-[#19152F] backdrop-blur-md border border-white/15 hover:border-white/35 text-white font-medium text-sm flex items-center gap-2 transition-all duration-300 cursor-pointer"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#EE2C5A]" />
-                  Hablar con el taller
-                </a>
+                  <LayoutGrid className="w-4 h-4 text-[#EE2C5A]" />
+                  Ver todos
+                </button>
               </div>
 
               <div className="mt-7 flex items-center gap-2.5">
@@ -991,23 +1018,34 @@ export default function App() {
       </section>
 
       <div className="max-w-7xl mx-auto px-5 sm:px-10 pt-3 pb-2 space-y-2.5">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          <span className="text-[11px] uppercase tracking-wider text-white/45 font-semibold flex-shrink-0 mr-1">
-            Ocasión:
-          </span>
-          {occasions.map((occ) => (
-            <button
-              key={occ}
-              onClick={() => setActiveOccasion(occ)}
-              className={`px-3.5 py-1 rounded-full text-xs font-medium flex-shrink-0 border transition-all duration-300 cursor-pointer ${
-                activeOccasion === occ
-                  ? 'bg-[#EE2C5A]/20 text-white border-[#EE2C5A]'
-                  : 'bg-[#19152F]/70 text-white/65 border-white/10 hover:text-white'
-              }`}
-            >
-              {occ}
-            </button>
-          ))}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <span className="text-[11px] uppercase tracking-wider text-white/45 font-semibold flex-shrink-0 mr-1">
+              Ocasión:
+            </span>
+            {occasions.map((occ) => (
+              <button
+                key={occ}
+                onClick={() => setActiveOccasion(occ)}
+                className={`px-3.5 py-1 rounded-full text-xs font-medium flex-shrink-0 border transition-all duration-300 cursor-pointer ${
+                  activeOccasion === occ
+                    ? 'bg-[#EE2C5A]/20 text-white border-[#EE2C5A]'
+                    : 'bg-[#19152F]/70 text-white/65 border-white/10 hover:text-white'
+                }`}
+              >
+                {occ}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={goToFullCatalog}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#19152F]/85 hover:bg-[#EE2C5A]/20 border border-white/15 hover:border-[#EE2C5A]/50 text-xs font-medium text-white/80 hover:text-white flex-shrink-0 transition-all duration-200 cursor-pointer"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 text-[#EE2C5A]" />
+            Catálogo completo
+          </button>
         </div>
 
         <div className="lg:hidden flex gap-2 overflow-x-auto no-scrollbar">
@@ -1027,7 +1065,11 @@ export default function App() {
         </div>
       </div>
 
-      <main className="relative pb-24">
+      <main
+        id="catalogo-alas-dulces"
+        ref={catalogSectionRef}
+        className="relative pb-24 scroll-mt-20"
+      >
         <div className="pointer-events-none absolute top-1/3 right-0 w-80 h-80 rounded-full bg-[#EE2C5A]/10 blur-3xl" />
 
         {hasActiveFilter ? (
@@ -1041,11 +1083,7 @@ export default function App() {
                   : `Categoría: ${activeCategory}`}
               </h2>
               <button
-                onClick={() => {
-                  setActiveCategory('Todos');
-                  setActiveOccasion('Todas');
-                  setSearchQuery('');
-                }}
+                onClick={goToFullCatalog}
                 className="text-xs text-[#EE2C5A] hover:underline cursor-pointer"
               >
                 Ver todo el catálogo
@@ -1398,18 +1436,35 @@ export default function App() {
             className="relative w-full max-w-xl rounded-3xl bg-[#19152F] border border-white/15 ring-1 ring-white/10 overflow-hidden shadow-2xl max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+            <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="w-5 h-5 text-[#EE2C5A]" />
                 <h2 className="text-lg font-bold">Tu pedido en {BRAND_NAME}</h2>
               </div>
-              <button
-                onClick={() => setIsCartOpen(false)}
-                aria-label="Cerrar pedido"
-                className="p-2 rounded-full bg-[#0b0914]/70 hover:bg-[#0b0914] text-white border border-white/10 transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+              <div className="flex items-center gap-2">
+                {cart.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearCartClick}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                      confirmClearCart
+                        ? 'bg-[#EE2C5A] text-white border-[#EE2C5A]'
+                        : 'bg-[#0b0914]/70 hover:bg-white/10 text-white/70 hover:text-white border-white/10'
+                    }`}
+                  >
+                    {confirmClearCart ? '¿Confirmar vaciar?' : 'Vaciar pedido'}
+                  </button>
+                )}
+
+                <button
+                  onClick={() => setIsCartOpen(false)}
+                  aria-label="Cerrar pedido"
+                  className="p-2 rounded-full bg-[#0b0914]/70 hover:bg-[#0b0914] text-white border border-white/10 transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="p-6 overflow-y-auto space-y-4 flex-1">
