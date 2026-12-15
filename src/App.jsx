@@ -15,6 +15,7 @@ import {
   Trash2,
   Plus,
   Minus,
+  Clock,
 } from 'lucide-react';
 
 // Cambia aquí el número real de WhatsApp de tu hermano (código de país + número, sin '+' ni espacios)
@@ -30,9 +31,10 @@ const CATALOG_ITEMS = [
     category: 'Arreglos y Ramos',
     badge: 'MÁS PEDIDO',
     trendingRank: 1,
+    featured: true,
     price: 15,
     image:
-      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1400&q=80',
+      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=1600&q=85',
     description:
       'Ramos personalizados con flores, detalles dulces, cinta y envoltura cuidada al detalle. Se adaptan al color, temática y presupuesto que busques.',
     options: ['Ramo Pequeño', 'Ramo Mediano', 'Ramo Especial con Globo'],
@@ -45,9 +47,10 @@ const CATALOG_ITEMS = [
     category: 'Cajas y Regalos',
     badge: 'NUEVO',
     trendingRank: 2,
+    featured: true,
     price: 20,
     image:
-      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1600&q=85',
     description:
       'Cajas decoradas y armadas a medida para cumpleaños, aniversarios, graduaciones o fechas especiales, combinando detalles impresos y complementos.',
     options: ['Cumpleaños / Aniversario', 'Mamá / Fechas Especiales', 'Combo a Medida'],
@@ -60,9 +63,10 @@ const CATALOG_ITEMS = [
     category: 'Sublimación',
     badge: 'CLÁSICO',
     trendingRank: 3,
+    featured: true,
     price: 8,
     image:
-      'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1600&q=85',
     description:
       'Tazas sublimadas con imágenes nítidas y colores vivos. Ideales para regalos personalizados, recuerdos o detalles corporativos.',
     options: ['11 oz Estándar', 'Con Foto o Frase', 'Con Caja de Regalo'],
@@ -77,7 +81,7 @@ const CATALOG_ITEMS = [
     trendingRank: 4,
     price: 12,
     image:
-      'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1400&q=85',
     description:
       'Franelas estampadas por encargo para regalos, parejas, celebraciones o diseños exclusivos del taller.',
     options: ['Talla S', 'Talla M', 'Talla L', 'Talla XL'],
@@ -92,7 +96,7 @@ const CATALOG_ITEMS = [
     trendingRank: 5,
     price: 7,
     image:
-      'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=1400&q=85',
     description:
       'Toppers decorativos elaborados a mano con personajes, brillos y detalles personalizados para coronar tortas infantiles o de celebración.',
     options: ['Infantil / Personaje', 'Cumpleaños / Nombre', 'Edición con Brillo'],
@@ -106,7 +110,7 @@ const CATALOG_ITEMS = [
     badge: 'DETALLE RÁPIDO',
     price: 6,
     image:
-      'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=1400&q=85',
     description:
       'Llaveros con foto o diseño y planchas de stickers/etiquetas personalizadas para regalos, marcas o eventos.',
     options: ['Llavero Personalizado', 'Plancha de Stickers', 'Pack Combinado'],
@@ -119,93 +123,107 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
 
   const scroll = (direction) => {
     if (!rowRef.current) return;
-    const amount = direction === 'left' ? -520 : 520;
+    const amount = direction === 'left' ? -560 : 560;
     rowRef.current.scrollBy({ left: amount, behavior: 'smooth' });
   };
 
   return (
-    <section className="relative py-6">
-      <div className="max-w-7xl mx-auto px-5 sm:px-10 mb-3.5 flex items-end justify-between">
+    <section className="group/row relative py-7">
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 mb-4 flex items-end justify-between">
         <div>
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white flex items-center gap-1.5">
             {title}
             <ChevronRight className="w-5 h-5 text-[#EE2C5A]" />
           </h2>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-white/60 mt-0.5">{subtitle}</p>
+            <p className="text-xs sm:text-sm text-white/55 mt-0.5">{subtitle}</p>
           )}
         </div>
 
-        <div className="hidden sm:flex items-center gap-2">
+        <div className="hidden sm:flex items-center gap-2 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300">
           <button
             onClick={() => scroll('left')}
             aria-label="Deslizar a la izquierda"
-            className="p-2 rounded-full bg-[#19152F]/90 hover:bg-[#EE2C5A]/25 border border-white/15 hover:border-[#EE2C5A]/50 transition cursor-pointer"
+            className="p-2 rounded-full bg-[#19152F]/90 hover:bg-[#EE2C5A] border border-white/15 text-white transition-all duration-300 cursor-pointer"
           >
-            <ChevronLeft className="w-4 h-4 text-white" />
+            <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={() => scroll('right')}
             aria-label="Deslizar a la derecha"
-            className="p-2 rounded-full bg-[#19152F]/90 hover:bg-[#EE2C5A]/25 border border-white/15 hover:border-[#EE2C5A]/50 transition cursor-pointer"
+            className="p-2 rounded-full bg-[#19152F]/90 hover:bg-[#EE2C5A] border border-white/15 text-white transition-all duration-300 cursor-pointer"
           >
-            <ChevronRight className="w-4 h-4 text-white" />
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       <div
         ref={rowRef}
-        className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar px-5 sm:px-10 pb-3 scroll-smooth"
+        className="group/list flex gap-5 sm:gap-6 overflow-x-auto no-scrollbar px-5 sm:px-10 py-2 scroll-smooth"
       >
-        {items.map((item) => (
+        {items.map((item, idx) => (
           <button
             key={item.id}
             onClick={() => onSelect(item)}
-            className="group relative flex-shrink-0 w-[265px] sm:w-[320px] text-left focus:outline-none cursor-pointer"
+            className="group/card relative flex-shrink-0 w-[265px] sm:w-[325px] text-left focus:outline-none transition-all duration-300 group-hover/list:opacity-75 hover:!opacity-100 cursor-pointer"
           >
-            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 shadow-2xl transition-all duration-300 group-hover:scale-[1.03] group-hover:border-[#EE2C5A]/60">
+            {/* Imagen limpia estilo Apple TV+ con foco al pasar */}
+            <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 shadow-xl shadow-black/50 transition-all duration-300 group-hover/card:scale-[1.04] group-hover/card:border-[#EE2C5A]/75 group-hover/card:shadow-2xl group-hover/card:shadow-[#EE2C5A]/20">
               <img
                 src={item.image}
                 alt={item.title}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover/card:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#19152F] via-[#19152F]/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0914]/55 via-transparent to-transparent" />
 
               {item.badge && (
-                <span className="absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-[#EE2C5A] text-white shadow-md">
+                <span
+                  className={`absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full shadow-md ${
+                    idx % 2 === 0
+                      ? 'bg-[#EE2C5A] text-white'
+                      : 'bg-[#19152F]/80 backdrop-blur-md border border-white/20 text-white'
+                  }`}
+                >
                   {item.badge}
                 </span>
               )}
 
-              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="text-[11px] uppercase tracking-wider text-[#EE2C5A] font-semibold">
+              <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-[#0b0914]/85 backdrop-blur-md text-xs font-bold text-white border border-white/15">
+                ${item.price}
+              </span>
+            </div>
+
+            {/* Metadatos limpios debajo de la tarjeta */}
+            {showRank ? (
+              <div className="mt-3 flex items-start gap-3.5 px-0.5">
+                <span className="text-4xl font-extrabold leading-none tracking-tighter text-white/25 group-hover/card:text-[#EE2C5A] transition-colors duration-300">
+                  {item.trendingRank}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] uppercase tracking-wider text-[#EE2C5A] font-semibold">
                     {item.category}
                   </p>
                   <h3 className="text-sm sm:text-base font-semibold text-white leading-snug truncate">
                     {item.title}
                   </h3>
+                  <p className="text-xs text-white/55 line-clamp-1 mt-0.5">
+                    {item.subtitle}
+                  </p>
                 </div>
-                <span className="flex-shrink-0 px-2.5 py-1 rounded-lg bg-[#0b0914]/80 backdrop-blur-md text-xs font-semibold text-white border border-white/15">
-                  ${item.price}
-                </span>
               </div>
-            </div>
-
-            {showRank ? (
-              <div className="mt-2.5 flex items-center gap-3 px-1">
-                <span className="text-4xl font-bold tracking-tighter text-white/25 group-hover:text-[#EE2C5A] transition">
-                  {item.trendingRank}
-                </span>
-                <p className="text-xs text-white/60 line-clamp-2 leading-relaxed">
+            ) : (
+              <div className="mt-3 px-0.5">
+                <p className="text-[10px] uppercase tracking-wider text-[#EE2C5A] font-semibold">
+                  {item.category}
+                </p>
+                <h3 className="text-sm sm:text-base font-semibold text-white leading-snug truncate mt-0.5 group-hover/card:text-white">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-white/55 truncate mt-0.5">
                   {item.subtitle}
                 </p>
               </div>
-            ) : (
-              <p className="mt-2 px-1 text-xs text-white/55 truncate">
-                {item.subtitle}
-              </p>
             )}
           </button>
         ))}
@@ -217,6 +235,7 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
 export default function App() {
   const [activeCategory, setActiveCategory] = useState('Todos');
   const [searchQuery, setSearchQuery] = useState('');
+  const [heroIndex, setHeroIndex] = useState(0);
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedOption, setSelectedOption] = useState('');
   const [customNote, setCustomNote] = useState('');
@@ -225,7 +244,9 @@ export default function App() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
-  const heroItem = CATALOG_ITEMS[0];
+  const featuredItems = CATALOG_ITEMS.filter((item) => item.featured);
+  const heroItem = featuredItems[heroIndex] || CATALOG_ITEMS[0];
+
   const categories = [
     'Todos',
     'Arreglos y Ramos',
@@ -344,7 +365,8 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#0b0914] text-white selection:bg-[#EE2C5A] selection:text-white">
-      <header className="fixed top-0 inset-x-0 z-40 bg-[#19152F]/80 backdrop-blur-xl border-b border-white/10">
+      {/* BARRA SUPERIOR FLOTANTE ESTILO APPLE TV+ */}
+      <header className="fixed top-0 inset-x-0 z-40 bg-gradient-to-b from-[#0b0914]/90 via-[#19152F]/75 to-transparent backdrop-blur-xl border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#EE2C5A] text-white flex items-center justify-center font-bold shadow-md shadow-[#EE2C5A]/30">
@@ -360,12 +382,12 @@ export default function App() {
             </div>
           </div>
 
-          <nav className="hidden lg:flex items-center gap-1 bg-[#0b0914]/70 p-1 rounded-full border border-white/10">
+          <nav className="hidden lg:flex items-center gap-1 bg-[#0b0914]/75 p-1 rounded-full border border-white/10">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-300 cursor-pointer ${
                   activeCategory === cat
                     ? 'bg-[#EE2C5A] text-white shadow'
                     : 'text-white/70 hover:text-white'
@@ -384,14 +406,14 @@ export default function App() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar regalo..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#0b0914]/70 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#EE2C5A]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-full bg-[#0b0914]/75 border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#EE2C5A] transition-colors"
               />
             </div>
 
             <button
               onClick={() => setIsCartOpen(true)}
               aria-label="Abrir pedido"
-              className="relative px-3 py-1.5 rounded-full bg-[#19152F] hover:bg-[#EE2C5A]/20 border border-white/15 hover:border-[#EE2C5A]/50 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+              className="relative px-3 py-1.5 rounded-full bg-[#19152F] hover:bg-[#EE2C5A]/20 border border-white/15 hover:border-[#EE2C5A]/50 text-xs font-semibold flex items-center gap-1.5 transition-all duration-300 cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4 text-[#EE2C5A]" />
               <span className="hidden sm:inline">Pedido</span>
@@ -405,39 +427,42 @@ export default function App() {
         </div>
       </header>
 
-      <section className="relative pt-16">
-        <div className="relative h-[72vh] min-h-[480px] max-h-[720px] w-full overflow-hidden">
+      {/* HERO DE PANTALLA AMPLIA CON SELECTOR DE DESTACADOS */}
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-[#EE2C5A]/20 blur-3xl" />
+
+        <div className="relative h-[78vh] min-h-[540px] max-h-[820px] w-full overflow-hidden">
           <img
+            key={heroItem.id}
             src={heroItem.image}
             alt={heroItem.title}
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center transition-all duration-700"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0914] via-[#19152F]/55 to-[#19152F]/35" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#19152F]/90 via-[#19152F]/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0914] via-[#19152F]/45 to-[#0b0914]/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0b0914]/95 via-[#19152F]/55 to-transparent" />
 
           <div className="absolute inset-0 max-w-7xl mx-auto px-5 sm:px-10 flex flex-col justify-end pb-12 sm:pb-16">
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#19152F]/85 backdrop-blur-md border border-[#EE2C5A]/50 text-[11px] font-semibold tracking-wider uppercase mb-4">
                 <Award className="w-3.5 h-3.5 text-[#EE2C5A]" />
-                Colección Destacada · {BRAND_NAME}
+                Destacado · {heroItem.category}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.08]">
-                Regalos que cuentan tu historia.
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.06]">
+                {heroItem.title}
               </h1>
 
-              <p className="mt-3 text-sm sm:text-base text-white/75 leading-relaxed">
-                Ramos, cajas sorpresa, toppers, llaveros, tazas y franelas
-                personalizadas a medida en nuestro taller creativo.
+              <p className="mt-3 text-sm sm:text-base text-white/75 leading-relaxed line-clamp-2">
+                {heroItem.description}
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => openModal(heroItem)}
-                  className="px-6 py-3 rounded-xl bg-[#EE2C5A] text-white font-semibold text-sm flex items-center gap-2 hover:bg-[#d8224d] transition shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
+                  className="px-6 py-3.5 rounded-xl bg-[#EE2C5A] text-white font-semibold text-sm flex items-center gap-2 hover:bg-[#d8224d] transition-all duration-300 shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  Personalizar ahora
+                  Personalizar · ${heroItem.price}
                 </button>
 
                 <a
@@ -446,23 +471,43 @@ export default function App() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-5 py-3 rounded-xl bg-[#19152F]/85 hover:bg-[#19152F] backdrop-blur-md border border-white/15 text-white font-medium text-sm flex items-center gap-2 transition"
+                  className="px-5 py-3.5 rounded-xl bg-[#19152F]/85 hover:bg-[#19152F] backdrop-blur-md border border-white/15 hover:border-white/35 text-white font-medium text-sm flex items-center gap-2 transition-all duration-300"
                 >
                   <MessageCircle className="w-4 h-4 text-[#EE2C5A]" />
                   Hablar con el taller
                 </a>
+              </div>
+
+              {/* Selector de destacados estilo cartelera Apple TV+ */}
+              <div className="mt-7 flex items-center gap-2.5">
+                {featuredItems.map((feat, idx) => (
+                  <button
+                    key={feat.id}
+                    onClick={() => setHeroIndex(idx)}
+                    aria-label={`Ver destacado: ${feat.title}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      heroIndex === idx
+                        ? 'w-10 bg-[#EE2C5A]'
+                        : 'w-4 bg-white/30 hover:bg-white/60'
+                    }`}
+                  />
+                ))}
+                <span className="ml-2 text-[11px] text-white/50">
+                  {heroIndex + 1} / {featuredItems.length} destacados
+                </span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="lg:hidden px-5 pt-3 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+      {/* FILTRO MÓVIL */}
+      <div className="lg:hidden px-5 pt-2 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium flex-shrink-0 border transition cursor-pointer ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium flex-shrink-0 border transition-all duration-300 cursor-pointer ${
               activeCategory === cat
                 ? 'bg-[#EE2C5A] text-white border-[#EE2C5A]'
                 : 'bg-[#19152F] text-white/75 border-white/10'
@@ -473,7 +518,10 @@ export default function App() {
         ))}
       </div>
 
-      <main className="pb-24">
+      {/* CONTENIDO PRINCIPAL */}
+      <main className="relative pb-24">
+        <div className="pointer-events-none absolute top-1/3 right-0 w-80 h-80 rounded-full bg-[#EE2C5A]/10 blur-3xl" />
+
         {activeCategory !== 'Todos' || searchQuery.trim() !== '' ? (
           <section className="max-w-7xl mx-auto px-5 sm:px-10 pt-4">
             <div className="flex items-center justify-between mb-6">
@@ -506,15 +554,15 @@ export default function App() {
                   <button
                     key={item.id}
                     onClick={() => openModal(item)}
-                    className="group text-left rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 hover:border-[#EE2C5A]/60 transition cursor-pointer"
+                    className="group text-left rounded-2xl overflow-hidden bg-[#19152F] border border-white/10 hover:border-[#EE2C5A]/65 transition-all duration-300 cursor-pointer"
                   >
                     <div className="aspect-[16/10] overflow-hidden relative">
                       <img
                         src={item.image}
                         alt={item.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-[#0b0914]/80 backdrop-blur-md text-xs font-semibold border border-white/15">
+                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-[#0b0914]/85 backdrop-blur-md text-xs font-bold border border-white/15">
                         ${item.price}
                       </span>
                     </div>
@@ -560,13 +608,14 @@ export default function App() {
           </>
         )}
 
-        <section className="max-w-7xl mx-auto px-5 sm:px-10 mt-12">
-          <div className="rounded-3xl bg-[#19152F]/85 border border-white/10 p-6 sm:p-10">
+        {/* SECCIÓN DE PROCESO */}
+        <section className="max-w-7xl mx-auto px-5 sm:px-10 mt-14">
+          <div className="rounded-3xl bg-[#19152F]/85 backdrop-blur-xl border border-white/10 p-6 sm:p-10 shadow-2xl">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mb-6">
               Tu regalo listo en 3 pasos
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-5 rounded-2xl bg-[#0b0914]/65 border border-white/10">
+              <div className="p-5 rounded-2xl bg-[#0b0914]/65 border border-white/10 hover:border-[#EE2C5A]/45 transition-colors duration-300">
                 <Gift className="w-6 h-6 text-[#EE2C5A] mb-3" />
                 <h3 className="font-semibold text-base">1. Elige la base</h3>
                 <p className="text-xs sm:text-sm text-white/65 mt-1.5 leading-relaxed">
@@ -574,7 +623,7 @@ export default function App() {
                   que mejor combine con la ocasión.
                 </p>
               </div>
-              <div className="p-5 rounded-2xl bg-[#0b0914]/65 border border-white/10">
+              <div className="p-5 rounded-2xl bg-[#0b0914]/65 border border-white/10 hover:border-[#EE2C5A]/45 transition-colors duration-300">
                 <Palette className="w-6 h-6 text-[#EE2C5A] mb-3" />
                 <h3 className="font-semibold text-base">
                   2. Envía tu foto o idea
@@ -584,7 +633,7 @@ export default function App() {
                   y coordinamos el diseño.
                 </p>
               </div>
-              <div className="p-5 rounded-2xl bg-[#0b0914]/65 border border-white/10">
+              <div className="p-5 rounded-2xl bg-[#0b0914]/65 border border-white/10 hover:border-[#EE2C5A]/45 transition-colors duration-300">
                 <Heart className="w-6 h-6 text-[#EE2C5A] mb-3" />
                 <h3 className="font-semibold text-base">
                   3. Producimos y entregamos
@@ -599,10 +648,11 @@ export default function App() {
         </section>
       </main>
 
+      {/* BOTÓN FLOTANTE DE PEDIDO */}
       {totalItemsCount > 0 && (
         <button
           onClick={() => setIsCartOpen(true)}
-          className="fixed bottom-5 right-5 z-40 px-5 py-3.5 rounded-2xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center gap-3 shadow-2xl shadow-[#EE2C5A]/40 border border-white/20 transition cursor-pointer"
+          className="fixed bottom-5 right-5 z-40 px-5 py-3.5 rounded-2xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center gap-3 shadow-2xl shadow-[#EE2C5A]/40 border border-white/20 transition-all duration-300 cursor-pointer"
         >
           <ShoppingBag className="w-4 h-4" />
           <span>Ver pedido ({totalItemsCount})</span>
@@ -622,6 +672,7 @@ export default function App() {
         </div>
       </footer>
 
+      {/* MODAL FICHA DE PRODUCTO ESTILO APPLE TV+ */}
       {selectedItem && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0b0914]/85 backdrop-blur-xl"
@@ -634,23 +685,29 @@ export default function App() {
             <button
               onClick={() => setSelectedItem(null)}
               aria-label="Cerrar"
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-[#0b0914]/75 hover:bg-[#0b0914] text-white border border-white/15 transition cursor-pointer"
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-[#0b0914]/75 hover:bg-[#0b0914] text-white border border-white/15 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="relative h-60 sm:h-72 w-full">
+            <div className="relative h-64 sm:h-80 w-full">
               <img
                 src={selectedItem.image}
                 alt={selectedItem.title}
                 className="w-full h-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#19152F] via-[#19152F]/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#19152F] via-[#19152F]/30 to-transparent" />
               <div className="absolute bottom-4 left-6 right-6">
-                <span className="text-[11px] uppercase tracking-wider text-[#EE2C5A] font-semibold">
-                  {selectedItem.category} · Entrega en {selectedItem.turnaround}
-                </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-white mt-0.5">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-wider font-semibold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EE2C5A] text-white">
+                    {selectedItem.category}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#0b0914]/75 text-white/80 border border-white/10">
+                    <Clock className="w-3 h-3 text-[#EE2C5A]" />
+                    {selectedItem.turnaround}
+                  </span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-white mt-2">
                   {selectedItem.title}
                 </h2>
               </div>
@@ -670,7 +727,7 @@ export default function App() {
                     <button
                       key={opt}
                       onClick={() => setSelectedOption(opt)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-medium border flex items-center gap-1.5 transition cursor-pointer ${
+                      className={`px-3.5 py-2 rounded-xl text-xs font-medium border flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
                         selectedOption === opt
                           ? 'bg-[#EE2C5A] text-white border-[#EE2C5A]'
                           : 'bg-[#0b0914]/60 text-white/80 border-white/10 hover:border-[#EE2C5A]/50'
@@ -692,7 +749,7 @@ export default function App() {
                   value={customNote}
                   onChange={(e) => setCustomNote(e.target.value)}
                   placeholder="Ej: Girasoles + dedicatoria para mamá, o topper de 7 años..."
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#0b0914]/65 border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#EE2C5A]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#0b0914]/65 border border-white/15 text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#EE2C5A] transition-colors"
                 />
               </div>
 
@@ -716,7 +773,7 @@ export default function App() {
 
                   <div>
                     <span className="text-[11px] text-white/55 block">
-                      Total del ítem
+                      Selección actual: {selectedOption}
                     </span>
                     <span className="text-xl font-bold text-white">
                       ${selectedItem.price * quantity}
@@ -726,7 +783,7 @@ export default function App() {
 
                 <button
                   onClick={addToCart}
-                  className="px-6 py-3.5 rounded-xl bg-[#EE2C5A] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#d8224d] transition shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
+                  className="px-6 py-3.5 rounded-xl bg-[#EE2C5A] text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-[#d8224d] transition-all duration-300 shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
                 >
                   {addedFeedback ? (
                     <>
@@ -746,6 +803,7 @@ export default function App() {
         </div>
       )}
 
+      {/* MODAL RESUMEN DEL PEDIDO */}
       {isCartOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0b0914]/85 backdrop-blur-xl"
@@ -763,7 +821,7 @@ export default function App() {
               <button
                 onClick={() => setIsCartOpen(false)}
                 aria-label="Cerrar pedido"
-                className="p-2 rounded-full bg-[#0b0914]/70 hover:bg-[#0b0914] text-white border border-white/10 transition cursor-pointer"
+                className="p-2 rounded-full bg-[#0b0914]/70 hover:bg-[#0b0914] text-white border border-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -829,7 +887,7 @@ export default function App() {
                     <button
                       onClick={() => removeFromCart(entry.cartKey)}
                       aria-label="Eliminar artículo"
-                      className="p-2 rounded-xl text-white/50 hover:text-[#EE2C5A] hover:bg-[#19152F] transition cursor-pointer"
+                      className="p-2 rounded-xl text-white/50 hover:text-[#EE2C5A] hover:bg-[#19152F] transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -852,7 +910,7 @@ export default function App() {
 
                 <button
                   onClick={sendCartWhatsApp}
-                  className="w-full py-3.5 rounded-xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
+                  className="w-full py-3.5 rounded-xl bg-[#EE2C5A] hover:bg-[#d8224d] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-300 shadow-lg shadow-[#EE2C5A]/30 cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4" />
                   Enviar pedido completo por WhatsApp
