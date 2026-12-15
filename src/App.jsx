@@ -137,15 +137,15 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
   };
 
   return (
-    <section className="relative py-5">
-      <div className="max-w-7xl mx-auto px-5 sm:px-10 mb-3 flex items-end justify-between">
+    <section className="relative py-6">
+      <div className="max-w-7xl mx-auto px-5 sm:px-10 mb-3.5 flex items-end justify-between">
         <div>
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-white flex items-center gap-1.5">
             {title}
             <ChevronRight className="w-5 h-5 text-white/40" />
           </h2>
           {subtitle && (
-            <p className="text-xs sm:text-sm text-white/50 mt-0.5">{subtitle}</p>
+            <p className="text-xs sm:text-sm text-white/55 mt-0.5">{subtitle}</p>
           )}
         </div>
 
@@ -153,14 +153,14 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
           <button
             onClick={() => scroll('left')}
             aria-label="Deslizar a la izquierda"
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 transition"
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 transition cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 text-white" />
           </button>
           <button
             onClick={() => scroll('right')}
             aria-label="Deslizar a la derecha"
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 transition"
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/10 transition cursor-pointer"
           >
             <ChevronRight className="w-4 h-4 text-white" />
           </button>
@@ -175,7 +175,7 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
           <button
             key={item.id}
             onClick={() => onSelect(item)}
-            className="group relative flex-shrink-0 w-[260px] sm:w-[310px] text-left focus:outline-none"
+            className="group relative flex-shrink-0 w-[265px] sm:w-[320px] text-left focus:outline-none cursor-pointer"
           >
             <div className="relative aspect-[16/10] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-white/10 shadow-2xl transition-all duration-300 group-hover:scale-[1.03] group-hover:border-white/30">
               <img
@@ -183,24 +183,24 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
                 alt={item.title}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
 
               {item.badge && (
-                <span className="absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white/90">
+                <span className="absolute top-3 left-3 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase rounded-full bg-black/65 backdrop-blur-md border border-white/15 text-white/95">
                   {item.badge}
                 </span>
               )}
 
-              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between">
-                <div>
+              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between gap-2">
+                <div className="min-w-0">
                   <p className="text-[11px] uppercase tracking-wider text-white/60 font-medium">
                     {item.category}
                   </p>
-                  <h3 className="text-sm sm:text-base font-semibold text-white leading-snug line-clamp-1">
+                  <h3 className="text-sm sm:text-base font-semibold text-white leading-snug truncate">
                     {item.title}
                   </h3>
                 </div>
-                <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md text-xs font-semibold text-white border border-white/10">
+                <span className="flex-shrink-0 px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-md text-xs font-semibold text-white border border-white/15">
                   ${item.price}
                 </span>
               </div>
@@ -208,7 +208,7 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
 
             {showRank ? (
               <div className="mt-2.5 flex items-center gap-3 px-1">
-                <span className="text-4xl font-bold tracking-tighter text-white/25 group-hover:text-white/60 transition">
+                <span className="text-4xl font-bold tracking-tighter text-white/30 group-hover:text-white/75 transition">
                   {item.trendingRank}
                 </span>
                 <p className="text-xs text-white/60 line-clamp-2 leading-relaxed">
@@ -216,7 +216,7 @@ function MediaRow({ title, subtitle, items, onSelect, showRank = false }) {
                 </p>
               </div>
             ) : (
-              <p className="mt-2 px-1 text-xs text-white/55 line-clamp-1">
+              <p className="mt-2 px-1 text-xs text-white/55 truncate">
                 {item.subtitle}
               </p>
             )}
@@ -283,7 +283,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-black text-white selection:bg-white selection:text-black">
-      <header className="fixed top-0 inset-x-0 z-40 bg-black/70 backdrop-blur-xl border-b border-white/10">
+      <header className="fixed top-0 inset-x-0 z-40 bg-black/75 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-7xl mx-auto px-5 sm:px-10 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white text-black flex items-center justify-center font-bold shadow-sm">
@@ -304,7 +304,7 @@ export default function App() {
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition ${
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                   activeCategory === cat
                     ? 'bg-white text-black shadow'
                     : 'text-white/70 hover:text-white'
@@ -329,14 +329,14 @@ export default function App() {
       </header>
 
       <section className="relative pt-16">
-        <div className="relative h-[74vh] min-h-[500px] max-h-[760px] w-full overflow-hidden">
+        <div className="relative h-[72vh] min-h-[480px] max-h-[720px] w-full overflow-hidden">
           <img
             src={heroItem.image}
             alt={heroItem.title}
-            className="w-full h-full object-cover object-center scale-105"
+            className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-black/30" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/30 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/35" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent" />
 
           <div className="absolute inset-0 max-w-7xl mx-auto px-5 sm:px-10 flex flex-col justify-end pb-12 sm:pb-16">
             <div className="max-w-xl">
@@ -357,7 +357,7 @@ export default function App() {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => openModal(heroItem)}
-                  className="px-6 py-3 rounded-xl bg-white text-black font-semibold text-sm flex items-center gap-2 hover:bg-white/90 transition shadow-lg"
+                  className="px-6 py-3 rounded-xl bg-white text-black font-semibold text-sm flex items-center gap-2 hover:bg-white/90 transition shadow-lg cursor-pointer"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   Personalizar ahora
@@ -380,12 +380,12 @@ export default function App() {
         </div>
       </section>
 
-      <div className="md:hidden px-5 pt-2 pb-4 flex gap-2 overflow-x-auto no-scrollbar">
+      <div className="md:hidden px-5 pt-3 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
         {categories.map((cat) => (
           <button
             key={cat}
             onClick={() => setActiveCategory(cat)}
-            className={`px-4 py-1.5 rounded-full text-xs font-medium flex-shrink-0 border transition ${
+            className={`px-4 py-1.5 rounded-full text-xs font-medium flex-shrink-0 border transition cursor-pointer ${
               activeCategory === cat
                 ? 'bg-white text-black border-white'
                 : 'bg-white/5 text-white/70 border-white/10'
@@ -410,7 +410,7 @@ export default function App() {
                   setActiveCategory('Todos');
                   setSearchQuery('');
                 }}
-                className="text-xs text-white/60 hover:text-white underline"
+                className="text-xs text-white/60 hover:text-white underline cursor-pointer"
               >
                 Ver todo el catálogo
               </button>
@@ -429,7 +429,7 @@ export default function App() {
                   <button
                     key={item.id}
                     onClick={() => openModal(item)}
-                    className="group text-left rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 hover:border-white/30 transition"
+                    className="group text-left rounded-2xl overflow-hidden bg-zinc-950 border border-white/10 hover:border-white/30 transition cursor-pointer"
                   >
                     <div className="aspect-[16/10] overflow-hidden relative">
                       <img
@@ -437,7 +437,7 @@ export default function App() {
                         alt={item.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       />
-                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-xs font-semibold">
+                      <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/75 backdrop-blur-md text-xs font-semibold border border-white/10">
                         ${item.price}
                       </span>
                     </div>
@@ -544,7 +544,7 @@ export default function App() {
             <button
               onClick={() => setSelectedItem(null)}
               aria-label="Cerrar"
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/60 hover:bg-black text-white border border-white/15 transition"
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/65 hover:bg-black text-white border border-white/15 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -580,7 +580,7 @@ export default function App() {
                     <button
                       key={opt}
                       onClick={() => setSelectedOption(opt)}
-                      className={`px-3.5 py-2 rounded-xl text-xs font-medium border flex items-center gap-1.5 transition ${
+                      className={`px-3.5 py-2 rounded-xl text-xs font-medium border flex items-center gap-1.5 transition cursor-pointer ${
                         selectedOption === opt
                           ? 'bg-white text-black border-white'
                           : 'bg-white/5 text-white/80 border-white/10 hover:border-white/25'
@@ -611,14 +611,14 @@ export default function App() {
                   <div className="flex items-center rounded-xl bg-white/5 border border-white/10">
                     <button
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                      className="px-3 py-2 text-sm font-bold text-white/80 hover:text-white"
+                      className="px-3 py-2 text-sm font-bold text-white/80 hover:text-white cursor-pointer"
                     >
                       -
                     </button>
                     <span className="px-3 text-sm font-semibold">{quantity}</span>
                     <button
                       onClick={() => setQuantity((q) => q + 1)}
-                      className="px-3 py-2 text-sm font-bold text-white/80 hover:text-white"
+                      className="px-3 py-2 text-sm font-bold text-white/80 hover:text-white cursor-pointer"
                     >
                       +
                     </button>
@@ -636,7 +636,7 @@ export default function App() {
 
                 <button
                   onClick={handleWhatsAppOrder}
-                  className="px-6 py-3.5 rounded-xl bg-white text-black font-semibold text-sm flex items-center justify-center gap-2 hover:bg-white/90 transition shadow-lg"
+                  className="px-6 py-3.5 rounded-xl bg-white text-black font-semibold text-sm flex items-center justify-center gap-2 hover:bg-white/90 transition shadow-lg cursor-pointer"
                 >
                   <MessageCircle className="w-4 h-4" />
                   Encargar por WhatsApp
