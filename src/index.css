@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
+@theme {
+  --color-alas-indigo: #19152f;
+  --color-alas-magenta: #ee2c5a;
+}
+
 @layer base {
   html, body {
-    background-color: #000000;
+    background-color: #0b0914;
     color: #ffffff;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     overflow-x: hidden;
